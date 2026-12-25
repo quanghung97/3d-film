@@ -30,9 +30,9 @@ const LANE_ENV: ReadonlyArray<{ lane: SqsLane; env: string }> = [
 /**
  * Parse the lane queue-NAME env vars into ordered SqsLaneConfig[] (high → normal → low).
  *
- * Only lanes whose NAME env is set appear in the result — the worker/dispatcher
- * operate on exactly the lanes that are configured. NORMAL is required (it is the
- * dispatcher's default lane and must always resolve); HIGH/LOW are optional.
+ * Only lanes whose NAME env is set appear in the result. NORMAL is required
+ * for default dispatch and fallback, LOW serves Conversation/Synastry replies,
+ * and HIGH is optional for draining previously published messages.
  *
  * Fail-fast at boot (same philosophy as parseSqsQueues): an empty/missing
  * configuration throws here inside the useFactory so the app refuses to boot
@@ -62,7 +62,7 @@ export function parseLaneConfigs(
   }
   if (!lanes.some((l) => l.lane === 'normal')) {
     throw new Error(
-      'SQS_JOBS_NORMAL_QUEUE_NAME is required (the dispatcher default lane) ' +
+      'SQS_JOBS_NORMAL_QUEUE_NAME is required (default and fallback lane) ' +
         'but is not set.',
     );
   }

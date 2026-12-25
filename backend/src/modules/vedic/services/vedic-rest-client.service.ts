@@ -114,10 +114,12 @@ export class VedicRestClient {
   /** Compute tier-3 periods on demand using an Antardasha from a saved chart. */
   async computePratyantardasha(
     dto: ComputePratyantardashaInput,
+    signal?: AbortSignal,
   ): Promise<PratyantardashaResult> {
     return this.post<PratyantardashaResult>(
       '/partner/dasha/pratyantardasha',
       dto,
+      signal,
     );
   }
 
@@ -183,7 +185,11 @@ export class VedicRestClient {
     return res.json() as Promise<T>;
   }
 
-  private async post<T>(path: string, body: unknown): Promise<T> {
+  private async post<T>(
+    path: string,
+    body: unknown,
+    signal?: AbortSignal,
+  ): Promise<T> {
     const res = await this.doFetch(`${this.baseUrl}${path}`, {
       method: 'POST',
       headers: {
@@ -191,6 +197,7 @@ export class VedicRestClient {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
+      signal,
     });
     if (!res.ok) {
       throw await this.toError(res);
@@ -209,12 +216,14 @@ export class VedicRestClient {
    * (504, so it reads as a gateway timeout rather than a generic 500).
    */
   private async doFetch(url: string, init: RequestInit): Promise<Response> {
+    const timeout = AbortSignal.timeout(this.timeoutMs);
     try {
       return await fetch(url, {
         ...init,
-        signal: AbortSignal.timeout(this.timeoutMs),
+        signal: init.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
       });
     } catch (e) {
+      init.signal?.throwIfAborted();
       if (e instanceof Error && e.name === 'TimeoutError') {
         throw new VedicRestError(
           `core-vedic REST call timed out after ${this.timeoutMs}ms`,

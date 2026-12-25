@@ -2,7 +2,7 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { Cron } from '@nestjs/schedule';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { FilterQuery, RequestContext } from '@mikro-orm/core';
+import { RequestContext } from '@mikro-orm/core';
 import { NotificationType } from '@common/enums';
 import {
   ENTITLEMENT_READER,
@@ -46,6 +46,8 @@ const LEARNING_TIP_STYLES = ['shock', 'curiosity', 'reflective'];
 /** The scheduled-day marker and delivery intent commit together before publication. */
 @Injectable()
 export class EngagementPushTask {
+  private running = false;
+
   constructor(
     @InjectPinoLogger(EngagementPushTask.name)
     private readonly logger: PinoLogger,
@@ -58,129 +60,170 @@ export class EngagementPushTask {
 
   @Cron('*/5 * * * *')
   async tick(now = new Date()): Promise<void> {
-    const em = this.em.fork();
-    await RequestContext.create(em, () => this.sweep(em, now));
+    if (this.running) return;
+    this.running = true;
+    try {
+      const em = this.em.fork();
+      await RequestContext.create(em, () => this.sweep(em, now));
+    } finally {
+      this.running = false;
+    }
   }
 
   private async sweep(em: EntityManager, now: Date): Promise<void> {
+    // REASON: read distinct active timezones through the timezone index, then
+    // fetch only accounts with a due, as-yet-unclaimed local reminder slot.
+    const zones = await em.execute<{ timezone: string }[]>(
+      "select distinct timezone from users where deleted_at is null and deletion_state = 'active'",
+    );
+    for (const { timezone } of zones) {
+      try {
+        await this.sweepTimezone(em, timezone, now);
+      } catch (error) {
+        this.logger.warn(
+          { err: error, timezone },
+          'weekly notification timezone deferred',
+        );
+      }
+    }
+  }
+
+  private async sweepTimezone(
+    em: EntityManager,
+    timezone: string,
+    now: Date,
+  ): Promise<void> {
+    const dayOfWeek = localDayOfWeek(now, timezone);
+    const schedule = SCHEDULES.find((slot) => slot.dayOfWeek === dayOfWeek);
+    if (!schedule) return;
+
+    const localTime = localHHmm(now, timezone);
+    const isLearningTip = schedule.type === NotificationType.VEDIC_TIP;
+    if (
+      localTime < schedule.time ||
+      (isLearningTip && localTime >= LEARNING_TIP_CUTOFF)
+    )
+      return;
+
+    const scheduledLocalDate = localDateString(now, timezone);
+    const tip = isLearningTip
+      ? this.tip(scheduledLocalDate, dayOfWeek)
+      : undefined;
+    const copyKey = tip
+      ? `learning-tips.${tip.id}.${tip.style}`
+      : `notifications.${schedule.type}`;
+    const [hour, minute] = schedule.time.split(':').map(Number);
+    const nextDate = new Date(`${scheduledLocalDate}T00:00:00Z`);
+    nextDate.setUTCDate(nextDate.getUTCDate() + 1);
+    const [expiryHour, expiryMinute] = (tip ? LEARNING_TIP_CUTOFF : '00:00')
+      .split(':')
+      .map(Number);
+    const dueAt = localCalendarInstant(
+      scheduledLocalDate,
+      timezone,
+      hour,
+      minute,
+    );
+    const expiresAt = localCalendarInstant(
+      tip ? scheduledLocalDate : nextDate.toISOString().slice(0, 10),
+      timezone,
+      expiryHour,
+      expiryMinute,
+    );
+
     let cursor: string | undefined;
     while (true) {
-      const where: FilterQuery<User> = cursor ? { id: { $gt: cursor } } : {};
-      const users = await em.find(User, where, {
-        fields: ['id', 'timezone', 'language', 'conversationMode'],
-        limit: 200,
-        orderBy: { id: 'ASC' },
-      });
-      if (!users.length) break;
-      for (const user of users) {
-        const timezone = user.timezone ?? 'UTC';
-        const dayOfWeek = localDayOfWeek(now, timezone);
-        for (const schedule of SCHEDULES) {
-          if (schedule.dayOfWeek !== dayOfWeek) continue;
-          const localTime = localHHmm(now, timezone);
-          const isLearningTip = schedule.type === NotificationType.VEDIC_TIP;
-          if (
-            localTime < schedule.time ||
-            (isLearningTip && localTime >= LEARNING_TIP_CUTOFF)
-          )
-            continue;
-          const candidate: EngagementCandidate = {
-            userId: user.id,
-            type: schedule.type,
-            time: schedule.time,
-            scheduledLocalDate: localDateString(now, timezone),
+      // REASON: the indexed anti-join avoids revisiting claimed reminder slots.
+      const users: Pick<User, 'id' | 'language' | 'conversationMode'>[] =
+        await em.execute(
+          `select u.id, u.language, u.conversation_mode as "conversationMode"
+           from users u where u.deleted_at is null and u.deletion_state = 'active'
+             and u.timezone = ? ${cursor ? 'and u.id > ?' : ''}
+             and not exists (
+               select 1 from reminder_sends r
+               where r.user_id = u.id and r.notification_type = ?
+                 and r.scheduled_local_date = ?
+             )
+           order by u.id limit 200`,
+          [
             timezone,
-            lang: user.language ?? 'en',
-            mode: user.conversationMode ?? ConversationMode.WESTERN,
-          };
-          try {
-            if (!(await this.isInAudience(candidate))) continue;
-            const tip = isLearningTip
-              ? this.tip(candidate.scheduledLocalDate, dayOfWeek)
-              : undefined;
-            const copyKey = tip
-              ? `learning-tips.${tip.id}.${tip.style}`
-              : `notifications.${candidate.type}`;
-            const [hour, minute] = candidate.time.split(':').map(Number);
-            const nextDate = new Date(
-              `${candidate.scheduledLocalDate}T00:00:00Z`,
+            ...(cursor ? [cursor] : []),
+            schedule.type,
+            scheduledLocalDate,
+          ],
+        );
+      if (!users.length) break;
+      const notificationIds: string[] = [];
+      for (const user of users) {
+        const candidate: EngagementCandidate = {
+          userId: user.id,
+          type: schedule.type,
+          lang: user.language ?? 'en',
+          mode: user.conversationMode ?? ConversationMode.WESTERN,
+        };
+        try {
+          if (!(await this.isInAudience(candidate))) continue;
+          const notificationId = await em.transactional(async (tx) => {
+            // Another replica can claim after the anti-join; keep the durable
+            // marker and intent in the same transaction.
+            const claimed = await tx.execute(
+              'INSERT INTO reminder_sends (user_id, notification_type, scheduled_local_date) VALUES (?, ?, ?) ON CONFLICT (user_id, notification_type, scheduled_local_date) DO NOTHING RETURNING user_id',
+              [candidate.userId, candidate.type, scheduledLocalDate],
+              'all',
             );
-            nextDate.setUTCDate(nextDate.getUTCDate() + 1);
-            await em.transactional(async (tx) => {
-              // Claim the local date atomically before writing its intent.
-              const claimed = await tx.execute(
-                'INSERT INTO reminder_sends (user_id, notification_type, scheduled_local_date) VALUES (?, ?, ?) ON CONFLICT (user_id, notification_type, scheduled_local_date) DO NOTHING RETURNING user_id',
-                [
-                  candidate.userId,
-                  candidate.type,
-                  candidate.scheduledLocalDate,
-                ],
-                'all',
-              );
-              if (!claimed.length) return;
-              const [expiryHour, expiryMinute] = (
-                tip ? LEARNING_TIP_CUTOFF : '00:00'
-              )
-                .split(':')
-                .map(Number);
-              await this.notificationService.recordIntent(
-                tx,
-                candidate.userId,
-                {
-                  dedupKey: `weekly:${candidate.type}:${candidate.scheduledLocalDate}`,
-                  dueAt: localCalendarInstant(
-                    candidate.scheduledLocalDate,
-                    timezone,
-                    hour,
-                    minute,
-                  ),
-                  expiresAt: localCalendarInstant(
-                    tip
-                      ? candidate.scheduledLocalDate
-                      : nextDate.toISOString().slice(0, 10),
-                    timezone,
-                    expiryHour,
-                    expiryMinute,
-                  ),
-                  payload: {
-                    userId: candidate.userId,
-                    type: candidate.type,
-                    titleKey: `${copyKey}.title`,
-                    bodyKey: `${copyKey}.body`,
-                    lang: candidate.lang,
-                    ...(tip ? { args: { mode: candidate.mode } } : {}),
-                    data: {
-                      action: {
-                        version: 1,
-                        type:
-                          candidate.type === NotificationType.PRO_UPSELL
-                            ? 'paywall'
-                            : 'home',
-                      },
-                      ...(tip ? { tipId: tip.id } : {}),
-                      delivery: {
-                        context: {
-                          timezone,
-                          language: candidate.lang,
-                          ...(tip ? { mode: candidate.mode } : {}),
-                        },
-                      },
+            if (!claimed.length) return null;
+            return this.notificationService.recordIntent(tx, candidate.userId, {
+              dedupKey: `weekly:${candidate.type}:${scheduledLocalDate}`,
+              dueAt,
+              expiresAt,
+              payload: {
+                userId: candidate.userId,
+                type: candidate.type,
+                titleKey: `${copyKey}.title`,
+                bodyKey: `${copyKey}.body`,
+                lang: candidate.lang,
+                ...(tip ? { args: { mode: candidate.mode } } : {}),
+                data: {
+                  action: {
+                    version: 1,
+                    type:
+                      candidate.type === NotificationType.PRO_UPSELL
+                        ? 'paywall'
+                        : 'home',
+                  },
+                  ...(tip ? { tipId: tip.id } : {}),
+                  delivery: {
+                    context: {
+                      timezone,
+                      language: candidate.lang,
+                      ...(tip ? { mode: candidate.mode } : {}),
                     },
                   },
                 },
-              );
+              },
             });
-            await this.notificationService.dispatchPending();
-          } catch (error) {
-            this.logger.warn(
-              { err: error, userId: candidate.userId, type: candidate.type },
-              'weekly notification deferred; slot remains retryable',
-            );
-          }
+          });
+          if (notificationId) notificationIds.push(notificationId);
+        } catch (error) {
+          this.logger.warn(
+            { err: error, userId: candidate.userId, type: candidate.type },
+            'weekly notification deferred; slot remains retryable',
+          );
+        }
+      }
+      if (notificationIds.length) {
+        try {
+          await this.notificationService.dispatchPending(notificationIds);
+        } catch (error) {
+          this.logger.warn(
+            { err: error, timezone },
+            'weekly notification publication deferred',
+          );
         }
       }
       cursor = users[users.length - 1].id;
       em.clear?.();
+      if (users.length < 200) break;
     }
   }
 

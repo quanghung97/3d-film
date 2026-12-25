@@ -23,6 +23,15 @@ describe('ScheduledNotificationPlannerTask', () => {
     expect(planning.dispatchDue).toHaveBeenCalledWith(now);
   });
 
+  it('refills available planning capacity every 15 seconds', () => {
+    expect(
+      Reflect.getMetadata(
+        'SCHEDULE_CRON_OPTIONS',
+        ScheduledNotificationPlannerTask.prototype.tick,
+      )?.cronTime,
+    ).toBe('*/15 * * * * *');
+  });
+
   it('uses the current time on a real cron invocation', async () => {
     await task.tick();
     expect(planning.dispatchDue).toHaveBeenCalledWith(expect.any(Date));

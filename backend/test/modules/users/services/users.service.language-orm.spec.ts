@@ -104,6 +104,7 @@ describe('UsersService language with MikroORM identity map (no database)', () =>
         notificationPlanLeaseToken: null,
         notificationPlanLeaseUntil: null,
         notificationPlanStartedAt: null,
+        notificationPlanWakeupAt: null,
       });
       expect(flush).not.toHaveBeenCalled();
       expect(birth.timezone).toBe('Asia/Tokyo');

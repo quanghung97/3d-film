@@ -11,6 +11,8 @@ export class CalendarMonthCache extends BaseEntity {
   result?: PersonalizedCalendarResponse | null;
   nextAttemptAt?: Date | null;
   lastAttemptAt?: Date | null;
+  refreshLeaseToken?: string | null;
+  refreshLeaseUntil?: Date | null;
   attempts: number = 0;
   priority: number = 0;
   expiresAt!: Date;
@@ -41,6 +43,11 @@ export const calendarMonthCacheSchema = new EntitySchema<
       name: 'calendar_month_caches_last_attempt_at_index',
     },
     {
+      properties: ['refreshLeaseUntil'],
+      name: 'calendar_month_caches_refresh_lease_until_index',
+      where: '"refresh_lease_until" is not null',
+    },
+    {
       properties: ['expiresAt'],
       name: 'calendar_month_caches_expires_at_index',
     },
@@ -65,6 +72,16 @@ export const calendarMonthCacheSchema = new EntitySchema<
     lastAttemptAt: {
       type: 'timestamptz',
       fieldName: 'last_attempt_at',
+      nullable: true,
+    },
+    refreshLeaseToken: {
+      type: 'uuid',
+      fieldName: 'refresh_lease_token',
+      nullable: true,
+    },
+    refreshLeaseUntil: {
+      type: 'timestamptz',
+      fieldName: 'refresh_lease_until',
       nullable: true,
     },
     attempts: { type: 'integer', default: 0 },

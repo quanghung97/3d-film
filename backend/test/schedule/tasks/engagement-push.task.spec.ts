@@ -15,17 +15,34 @@ const MONDAY = new Date('2026-06-29T02:00:00Z');
 const WEEK_MS = 7 * 86_400_000;
 const user = { id: 'u1', timezone: 'Asia/Ho_Chi_Minh', language: 'vi' };
 function setup(users = [user]) {
+  let recipients = users;
+  const alreadyClaimed = new Set<string>();
   const tx = {
     execute: jest.fn(async (_sql, params) => [{ user_id: params[0] }]),
   };
   const em = {
     fork: jest.fn(),
-    find: jest.fn().mockResolvedValueOnce(users).mockResolvedValue([]),
+    execute: jest.fn(async (sql, params = []) => {
+      if (sql.includes('distinct timezone'))
+        return [...new Set(recipients.map((row) => row.timezone))].map(
+          (timezone) => ({ timezone }),
+        );
+      const [timezone, ...rest] = params;
+      const cursor = sql.includes('u.id > ?') ? rest[0] : undefined;
+      return recipients
+        .filter(
+          (row) =>
+            row.timezone === timezone &&
+            (!cursor || row.id > cursor) &&
+            !alreadyClaimed.has(row.id),
+        )
+        .slice(0, 200);
+    }),
     transactional: jest.fn((fn) => fn(tx)),
   };
   em.fork.mockReturnValue(em);
   const notifications = {
-    recordIntent: jest.fn().mockResolvedValue('n1'),
+    recordIntent: jest.fn(async (_tx, id) => `n${id.slice(1)}`),
     dispatchPending: jest.fn().mockResolvedValue(undefined),
     sendBatchToUsers: jest.fn(),
   };
@@ -37,6 +54,10 @@ function setup(users = [user]) {
     notifications,
     entitlement,
     logger,
+    alreadyClaimed,
+    setUsers: (value) => {
+      recipients = value;
+    },
     task: new EngagementPushTask(logger, em, notifications, entitlement),
   };
 }
@@ -70,7 +91,56 @@ describe('EngagementPushTask durable weekly schedule', () => {
       'all',
     );
     expect(ctx.notifications.dispatchPending).toHaveBeenCalledTimes(1);
+    expect(ctx.notifications.dispatchPending).toHaveBeenCalledWith(['n1']);
     expect(ctx.notifications.sendBatchToUsers).not.toHaveBeenCalled();
+  });
+  it('publishes only newly committed notification IDs once per page', async () => {
+    const ctx = setup([user, { ...user, id: 'u2' }, { ...user, id: 'u3' }]);
+    ctx.tx.execute.mockResolvedValueOnce([]);
+    ctx.notifications.recordIntent
+      .mockResolvedValueOnce('n2')
+      .mockResolvedValueOnce('n3');
+    await ctx.task.tick(WEDNESDAY);
+    expect(ctx.notifications.recordIntent).toHaveBeenCalledTimes(2);
+    expect(ctx.notifications.dispatchPending).toHaveBeenCalledTimes(1);
+    expect(ctx.notifications.dispatchPending).toHaveBeenCalledWith([
+      'n2',
+      'n3',
+    ]);
+  });
+  it('reads only due timezone accounts and skips existing reminder slots', async () => {
+    const ctx = setup([
+      user,
+      { ...user, id: 'u2' },
+      { ...user, id: 'u3', timezone: 'UTC' },
+    ]);
+    ctx.alreadyClaimed.add('u2');
+    await ctx.task.tick(WEDNESDAY);
+    expect(ctx.em.execute).toHaveBeenCalledTimes(2);
+    expect(ctx.em.execute.mock.calls[1][0]).toContain('not exists');
+    expect(ctx.em.execute.mock.calls[1][1]).toEqual([
+      user.timezone,
+      'vedic-tip',
+      '2026-08-05',
+    ]);
+    expect(ctx.notifications.recordIntent).toHaveBeenCalledTimes(1);
+    expect(ctx.notifications.recordIntent.mock.calls[0][1]).toBe('u1');
+  });
+  it('skips overlapping sweeps', async () => {
+    const ctx = setup();
+    let release;
+    ctx.notifications.recordIntent.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    );
+    const first = ctx.task.tick(WEDNESDAY);
+    while (!release) await Promise.resolve();
+    await ctx.task.tick(WEDNESDAY);
+    release('n1');
+    await first;
+    expect(ctx.notifications.recordIntent).toHaveBeenCalledTimes(1);
   });
   it.each(['pro', 'missing', 'error'])(
     'does not reserve a slot for %s entitlement',
@@ -112,7 +182,7 @@ describe('EngagementPushTask durable weekly schedule', () => {
     expect(first.dueAt).toEqual(WEDNESDAY);
     expect(first.expiresAt.toISOString()).toBe('2026-08-05T13:30:00.000Z');
     expect(first.dedupKey).toBe('weekly:vedic-tip:2026-08-05');
-    ctx.em.find.mockReset().mockResolvedValueOnce([user]).mockResolvedValue([]);
+    ctx.setUsers([user]);
     await ctx.task.tick(SUNDAY);
     const sunday = ctx.notifications.recordIntent.mock.calls[2][2];
     expect(sunday.payload.titleKey).toBe(
@@ -128,7 +198,7 @@ describe('EngagementPushTask durable weekly schedule', () => {
       new Error('insert failed'),
     );
     await ctx.task.tick(WEDNESDAY);
-    ctx.em.find.mockReset().mockResolvedValueOnce([user]).mockResolvedValue([]);
+    ctx.setUsers([user]);
     await ctx.task.tick(new Date('2026-08-05T13:25:00Z'));
     expect(ctx.notifications.recordIntent).toHaveBeenCalledTimes(2);
     expect(ctx.notifications.recordIntent.mock.calls[1][2]).toEqual(
@@ -155,7 +225,7 @@ describe('EngagementPushTask durable weekly schedule', () => {
     ];
     const ctx = setup(users);
     await ctx.task.tick(WEDNESDAY);
-    expect(ctx.em.find.mock.calls[0][2].fields).toContain('conversationMode');
+    expect(ctx.em.execute.mock.calls[1][0]).toContain('conversation_mode');
     expect(ctx.notifications.recordIntent).toHaveBeenCalledTimes(users.length);
     const first = ctx.notifications.recordIntent.mock.calls[0][2].payload;
     for (const recipient of users) {
@@ -308,9 +378,21 @@ describe('EngagementPushTask durable weekly schedule', () => {
     expect(ctx.notifications.dispatchPending).not.toHaveBeenCalled();
   });
   it('uses keyset pages and RequestContext', async () => {
-    const ctx = setup();
+    const ctx = setup(
+      Array.from({ length: 201 }, (_, i) => ({
+        ...user,
+        id: `u${String(i).padStart(3, '0')}`,
+      })),
+    );
     await ctx.task.tick(TUESDAY);
     expect(RequestContext.create).toHaveBeenCalled();
-    expect(ctx.em.find.mock.calls[1][1]).toEqual({ id: { $gt: 'u1' } });
+    expect(ctx.em.execute.mock.calls[2][0]).toContain('u.id > ?');
+    expect(ctx.em.execute.mock.calls[2][1]).toEqual([
+      user.timezone,
+      'u199',
+      'pro-upsell',
+      '2026-06-30',
+    ]);
+    expect(ctx.notifications.dispatchPending).toHaveBeenCalledTimes(2);
   });
 });

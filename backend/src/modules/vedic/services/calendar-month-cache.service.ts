@@ -1,25 +1,37 @@
-import { createHash } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { createHash, randomUUID } from 'node:crypto';
+import { Inject, Injectable } from '@nestjs/common';
 import { EntityManager, LockMode } from '@mikro-orm/postgresql';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import type { PersonalizedCalendarResponse } from 'public-vedic-sdk';
 
 import { AppException } from '@common/exceptions';
-import { advisoryLockKeys } from '@common/sqs/helpers';
+import { advisoryLockKeys, sleep } from '@common/sqs/helpers';
+import type { AppConfig } from '@/config/app.config';
 import { AccountDeletionState } from '@/modules/account-deletion/enums';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import { User } from '@/modules/users/entities/user.entity';
 import type { PersonalizedCalendarDto } from '../dto';
 import { CalendarMonthCache } from '../entities/calendar-month-cache.entity';
-import type { CalendarCacheContext } from '../interfaces';
+import type { CalendarCacheContext, CalendarMonthRequest } from '../interfaces';
 import { VedicGrpcClient } from './vedic-grpc-client.service';
 
 const CORE_TIMEOUT_MS = 30_000;
 const CORE_SPACING_MS = 2_000;
 const FAILURE_COOLDOWN_MS = 30_000;
-const MAX_BATCH_SIZE = 3;
+const REFRESH_LEASE_MS = CORE_TIMEOUT_MS + 15_000;
 const CACHE_RETENTION_MS = 40 * 86_400_000;
+
+type RefreshClaim =
+  | { state: 'none' | 'discarded' }
+  | { state: 'busy'; retryAfterMs: number }
+  | {
+      state: 'claimed';
+      id: string;
+      token: string;
+      request: CalendarMonthRequest;
+      attempts: number;
+    };
 
 @Injectable()
 export class CalendarMonthCacheService {
@@ -29,6 +41,7 @@ export class CalendarMonthCacheService {
     private readonly identity: CustomerChartResolverService,
     @InjectPinoLogger(CalendarMonthCacheService.name)
     private readonly logger: PinoLogger,
+    @Inject('APP_CONFIG') private readonly config: AppConfig,
   ) {}
 
   /** Preserve the API's range response while sharing complete-month snapshots. */
@@ -50,7 +63,7 @@ export class CalendarMonthCacheService {
     }
     const days: PersonalizedCalendarResponse['days'] = [];
     for (const month of months) {
-      let result = await this.queueMonth(context, month);
+      let result = await this.queueMonth(context, month, new Date(), true);
       if (!result) {
         // Cache hits never make the resolver's Core customer-existence request.
         if (!healed) {
@@ -58,10 +71,10 @@ export class CalendarMonthCacheService {
           context = await this.context(userId, dto);
           healed = true;
         }
-        result = await this.queueMonth(context, month);
+        result = await this.queueMonth(context, month, new Date(), true);
         if (!result) {
           await this.refreshOne(this.key(context, month), true);
-          result = await this.queueMonth(context, month);
+          result = await this.queueMonth(context, month, new Date(), true);
         }
       }
       if (!result) throw new AppException('AI-001', 503);
@@ -79,6 +92,7 @@ export class CalendarMonthCacheService {
     context: CalendarCacheContext,
     month: string,
     now = new Date(),
+    foreground = false,
   ): Promise<PersonalizedCalendarResponse | null> {
     const from = `${month}-01`;
     this.assertDate(from);
@@ -90,7 +104,13 @@ export class CalendarMonthCacheService {
       year: 'numeric',
       month: '2-digit',
     }).format(now);
-    const priority = month === localMonth ? 0 : month > localMonth ? 1 : 2;
+    const priority = foreground
+      ? -1
+      : month === localMonth
+        ? 0
+        : month > localMonth
+          ? 1
+          : 2;
     const em = this.em.fork();
     const row = await em.findOne(
       CalendarMonthCache,
@@ -98,17 +118,22 @@ export class CalendarMonthCacheService {
       { fields: ['result', 'expiresAt', 'priority', 'nextAttemptAt'] },
     );
     if (row && row.expiresAt > now) {
+      const pendingPriority = row.priority === -1 ? -1 : priority;
       if (!row.result && !row.nextAttemptAt)
         await em.nativeUpdate(
           CalendarMonthCache,
           { cacheKey, result: null, nextAttemptAt: null },
-          { nextAttemptAt: now, priority },
+          { nextAttemptAt: now, priority: pendingPriority },
         );
-      else if (!row.result && row.priority !== priority)
+      else if (!row.result && row.priority !== pendingPriority)
         await em.nativeUpdate(
           CalendarMonthCache,
-          { cacheKey, nextAttemptAt: { $ne: null } },
-          { priority },
+          {
+            cacheKey,
+            nextAttemptAt: { $ne: null },
+            ...(foreground ? {} : { priority: { $ne: -1 } }),
+          },
+          { priority: pendingPriority },
         );
       return row.result ?? null;
     }
@@ -118,8 +143,23 @@ export class CalendarMonthCacheService {
     if (row) {
       await em.nativeUpdate(
         CalendarMonthCache,
-        { cacheKey, expiresAt: { $lte: now } },
-        { result: null, nextAttemptAt: now, attempts: 0, priority, expiresAt },
+        {
+          cacheKey,
+          expiresAt: { $lte: now },
+          $or: [
+            { refreshLeaseUntil: null },
+            { refreshLeaseUntil: { $lte: now } },
+          ],
+        },
+        {
+          result: null,
+          nextAttemptAt: now,
+          attempts: 0,
+          priority,
+          expiresAt,
+          refreshLeaseToken: null,
+          refreshLeaseUntil: null,
+        },
       );
     } else {
       await em.upsert(
@@ -155,21 +195,10 @@ export class CalendarMonthCacheService {
     return null;
   }
 
-  /** Bounded, sequential work shared safely by all scheduler replicas. */
-  async refreshPending(
-    limit = MAX_BATCH_SIZE,
-    now = new Date(),
-  ): Promise<number> {
-    let attempted = 0;
-    for (
-      let i = 0;
-      i < Math.min(MAX_BATCH_SIZE, Math.max(0, Math.floor(limit)));
-      i++
-    ) {
-      if (!(await this.refreshOne(undefined, false, now))) break;
-      attempted++;
-    }
-    return attempted;
+  /** One background month per tick; all replicas share the persisted pacing. */
+  async refreshPending(limit = 1, now = new Date()): Promise<number> {
+    if (limit < 1) return 0;
+    return (await this.refreshOne(undefined, false, now)) ? 1 : 0;
   }
 
   async cleanup(now = new Date()): Promise<void> {
@@ -177,9 +206,10 @@ export class CalendarMonthCacheService {
     await this.em.fork().execute(
       `delete from calendar_month_caches where id in (
       select id from calendar_month_caches where expires_at <= ?
+        and (refresh_lease_until is null or refresh_lease_until <= ?)
       order by expires_at, id limit 1000
     )`,
-      [now],
+      [now, now],
     );
   }
 
@@ -188,27 +218,38 @@ export class CalendarMonthCacheService {
     wait = false,
     cutoff = new Date(),
   ): Promise<boolean> {
-    return this.em.fork().transactional(async (tx) => {
-      // REASON: one transaction-scoped advisory lock serializes all calendar
-      // calculations across API/scheduler replicas; the native RPC deadline
-      // bounds network IO. No account lock is held during the calculation.
+    const waitUntil = Date.now() + CORE_TIMEOUT_MS;
+    while (true) {
+      const claim = await this.claimRefresh(cacheKey, wait, cutoff);
+      if (claim.state === 'claimed') {
+        await this.calculateClaim(claim);
+        return true;
+      }
+      if (claim.state === 'discarded') return true;
+      if (claim.state !== 'busy' || !wait || Date.now() >= waitUntil)
+        return false;
+      // An API miss may wait for the current calculation, without a pinned DB
+      // connection or a blocking advisory-lock query.
+      await sleep(Math.min(claim.retryAfterMs, waitUntil - Date.now()));
+      if (Date.now() >= waitUntil) return false;
+    }
+  }
+
+  private async claimRefresh(
+    cacheKey: string | undefined,
+    foreground: boolean,
+    cutoff: Date,
+  ): Promise<RefreshClaim> {
+    return this.em.fork().transactional(async (tx): Promise<RefreshClaim> => {
+      // The transaction serializes lease acquisition, never the Core RPC.
       const connection = tx.getConnection();
-      if (wait)
-        await connection.execute(
-          "set local lock_timeout = '30s'",
-          [],
-          'all',
-          tx.getTransactionContext(),
-        );
       const locks = await connection.execute<{ locked: boolean }[]>(
-        wait
-          ? 'select pg_advisory_xact_lock(?, ?)'
-          : 'select pg_try_advisory_xact_lock(?, ?) as locked',
+        'select pg_try_advisory_xact_lock(?, ?) as locked',
         advisoryLockKeys('calendar-month-core-compute:v1'),
         'all',
         tx.getTransactionContext(),
       );
-      if (!wait && !locks[0]?.locked) return false;
+      if (!locks[0]?.locked) return { state: 'busy', retryAfterMs: 250 };
       const row = await tx.findOne(
         CalendarMonthCache,
         {
@@ -217,11 +258,20 @@ export class CalendarMonthCacheService {
           expiresAt: { $gt: cutoff },
         },
         {
+          fields: ['id', 'request', 'attempts'],
           orderBy: { priority: 'ASC', nextAttemptAt: 'ASC', id: 'ASC' },
           refresh: true,
         },
       );
-      if (!row) return false;
+      if (!row) return { state: 'none' };
+      const now = new Date();
+      const active = await tx.findOne(
+        CalendarMonthCache,
+        { refreshLeaseUntil: { $gt: now } },
+        { fields: ['id', 'refreshLeaseUntil'], refresh: true },
+      );
+      if (active) return { state: 'busy', retryAfterMs: 1000 };
+
       const latest = await tx.findOne(
         CalendarMonthCache,
         { lastAttemptAt: { $ne: null } },
@@ -231,61 +281,109 @@ export class CalendarMonthCacheService {
           refresh: true,
         },
       );
-      const spacing = latest?.attempts ? FAILURE_COOLDOWN_MS : CORE_SPACING_MS;
+      const backgroundSpacing =
+        this.config.notifications.calendarRefreshIntervalSeconds * 1000;
+      const spacing = latest?.attempts
+        ? Math.max(FAILURE_COOLDOWN_MS, foreground ? 0 : backgroundSpacing)
+        : foreground
+          ? CORE_SPACING_MS
+          : Math.max(CORE_SPACING_MS, backgroundSpacing);
       const pause =
         (latest?.lastAttemptAt?.getTime() ?? 0) + spacing - Date.now();
       if (pause > 0) {
-        if (pause > CORE_SPACING_MS) return false;
-        await new Promise((resolve) => setTimeout(resolve, pause));
+        if (!foreground || pause > CORE_SPACING_MS) return { state: 'none' };
+        return { state: 'busy', retryAfterMs: pause };
       }
       if (!(await this.sourceMatches(tx, row.request.context))) {
         tx.remove(row);
         await tx.flush();
-        return true;
+        return { state: 'discarded' };
       }
-      row.lastAttemptAt = new Date();
-      try {
-        const result = await this.vedic.personalizedCalendar(
-          row.request.input,
-          { deadline: Date.now() + CORE_TIMEOUT_MS },
-        );
-        this.assertComplete(
-          result,
-          row.request.input.from,
-          row.request.input.to,
-        );
-        if (!(await this.sourceMatches(tx, row.request.context, true))) {
-          // Retain the attempt timestamp for global pacing even when a
-          // concurrent source change makes its calculated content obsolete.
-          row.result = null;
-          row.nextAttemptAt = null;
-          row.attempts = 0;
-          await tx.flush();
-          return true;
-        }
-        row.result = result;
-        row.nextAttemptAt = null;
-        row.attempts = 0;
-        // Wake idle owners without replacing a running planner's lease/version.
-        await tx.nativeUpdate(
-          User,
-          { id: row.request.context.userId, notificationPlanLeaseToken: null },
-          { notificationNextPlanAt: new Date() },
-        );
-      } catch {
-        row.attempts++;
-        row.nextAttemptAt = new Date(
-          Date.now() +
-            Math.min(60 * 60_000, 60_000 * 2 ** Math.min(row.attempts - 1, 6)),
-        );
+      const token = randomUUID();
+      const startedAt = new Date();
+      const claimed = await tx.nativeUpdate(
+        CalendarMonthCache,
+        {
+          id: row.id,
+          nextAttemptAt: { $lte: cutoff },
+          expiresAt: { $gt: cutoff },
+          $or: [
+            { refreshLeaseUntil: null },
+            { refreshLeaseUntil: { $lte: startedAt } },
+          ],
+        },
+        {
+          lastAttemptAt: startedAt,
+          refreshLeaseToken: token,
+          refreshLeaseUntil: new Date(startedAt.getTime() + REFRESH_LEASE_MS),
+        },
+      );
+      if (!claimed) return { state: 'none' };
+      return {
+        state: 'claimed',
+        id: row.id,
+        token,
+        request: row.request,
+        attempts: row.attempts,
+      };
+    });
+  }
+
+  private async calculateClaim(
+    claim: Extract<RefreshClaim, { state: 'claimed' }>,
+  ): Promise<void> {
+    const owned = { id: claim.id, refreshLeaseToken: claim.token };
+    const release = { refreshLeaseToken: null, refreshLeaseUntil: null };
+    let result: PersonalizedCalendarResponse;
+    try {
+      result = await this.vedic.personalizedCalendar(claim.request.input, {
+        deadline: Date.now() + CORE_TIMEOUT_MS,
+      });
+      this.assertComplete(
+        result,
+        claim.request.input.from,
+        claim.request.input.to,
+      );
+    } catch {
+      const attempts = claim.attempts + 1;
+      const updated = await this.em
+        .fork()
+        .nativeUpdate(CalendarMonthCache, owned, {
+          ...release,
+          attempts,
+          nextAttemptAt: new Date(
+            Date.now() +
+              Math.min(60 * 60_000, 60_000 * 2 ** Math.min(attempts - 1, 6)),
+          ),
+        });
+      if (updated)
         this.logger.warn(
-          { userId: row.request.context.userId, attempts: row.attempts },
+          { userId: claim.request.context.userId, attempts },
           'calendar month calculation deferred',
         );
-      }
-      // Failures commit their retry deadline, so a restart cannot reset backoff.
-      await tx.flush();
-      return true;
+      return;
+    }
+
+    await this.em.fork().transactional(async (tx) => {
+      const matches = await this.sourceMatches(tx, claim.request.context, true);
+      const updated = await tx.nativeUpdate(CalendarMonthCache, owned, {
+        ...release,
+        result: matches ? result : null,
+        nextAttemptAt: null,
+        attempts: 0,
+      });
+      if (!matches || !updated) return;
+
+      // Persist readiness even if a planner is currently running. Its fenced
+      // finish consumes the wakeup, so no follow-up planning request is lost.
+      const now = new Date();
+      await tx.execute(
+        `update users set
+          notification_next_plan_at = case when notification_plan_lease_token is null then ?::timestamptz else notification_next_plan_at end,
+          notification_plan_wakeup_at = case when notification_plan_lease_token is null then null else ?::timestamptz end
+         where id = ?`,
+        [now, now, claim.request.context.userId],
+      );
     });
   }
 

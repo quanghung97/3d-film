@@ -78,6 +78,7 @@ function setup(
     }),
   };
   const logger = { warn: jest.fn(), error: jest.fn() };
+  const dailyCalendar = { planUser: jest.fn().mockResolvedValue(true) };
   return {
     user,
     birth,
@@ -85,6 +86,7 @@ function setup(
     upcoming,
     notifications,
     logger,
+    dailyCalendar,
     source,
     service: new EventNotificationPlannerService(
       vedic,
@@ -92,7 +94,7 @@ function setup(
       notifications,
       i18n,
       logger,
-      { planUser: jest.fn().mockResolvedValue(true) },
+      dailyCalendar,
     ),
   };
 }
@@ -159,6 +161,18 @@ describe('EventNotificationPlannerService', () => {
     ctx.notifications.reconcileScheduled
       .mockResolvedValueOnce(true)
       .mockResolvedValueOnce(false);
+    expect(await ctx.service.planUser(ctx.user, ctx.birth, now)).toBe(false);
+  });
+
+  it('distinguishes a pending calendar from real planning failures', async () => {
+    const ctx = setup();
+    ctx.dailyCalendar.planUser.mockResolvedValue('waiting-calendar');
+    expect(await ctx.service.planUser(ctx.user, ctx.birth, now)).toBe(
+      'waiting-calendar',
+    );
+    ctx.upcoming.getForPlanning.mockRejectedValue(
+      new Error('partner unavailable'),
+    );
     expect(await ctx.service.planUser(ctx.user, ctx.birth, now)).toBe(false);
   });
 
@@ -272,12 +286,16 @@ describe('EventNotificationPlannerService', () => {
               ? 'North Node'
               : 'Rahu',
         );
-      expect(ctx.vedic.computePratyantardasha).toHaveBeenCalledWith({
-        antarPlanet: 'Saturn',
-        antarStartDate: ctx.source.sub.startDate,
-        antarEndDate: ctx.source.sub.endDate,
-        mode,
-      });
+      expect(ctx.vedic.computePratyantardasha).toHaveBeenCalledWith(
+        {
+          antarPlanet: 'Saturn',
+          antarStartDate: ctx.source.sub.startDate,
+          antarEndDate: ctx.source.sub.endDate,
+          mode,
+        },
+        undefined,
+        undefined,
+      );
     },
   );
 
@@ -301,7 +319,34 @@ describe('EventNotificationPlannerService', () => {
     ).toContain('Minor period');
     expect(ctx.vedic.computePratyantardasha).toHaveBeenCalledWith(
       expect.objectContaining({ mode: 'western' }),
+      undefined,
+      undefined,
     );
+  });
+
+  it('stops planning subsequent sources when the job deadline aborts a Core calculation', async () => {
+    const ctx = setup('vedic', 'en', 'pratyantar');
+    const controller = new AbortController();
+    ctx.vedic.computePratyantardasha.mockImplementation(
+      (_input, _context, signal) =>
+        new Promise((_, reject) =>
+          signal.addEventListener('abort', () => reject(signal.reason), {
+            once: true,
+          }),
+        ),
+    );
+    const pending = ctx.service.planUser(
+      ctx.user,
+      ctx.birth,
+      now,
+      undefined,
+      controller.signal,
+    );
+    controller.abort(new Error('worker deadline'));
+    await expect(pending).rejects.toThrow('worker deadline');
+    expect(ctx.upcoming.getForPlanning).not.toHaveBeenCalled();
+    expect(ctx.dailyCalendar.planUser).not.toHaveBeenCalled();
+    expect(ctx.notifications.reconcileScheduled).not.toHaveBeenCalled();
   });
 
   it('keeps complete future snapshots, schedules from narrative start, and skips invalid/ongoing cards', async () => {

@@ -93,6 +93,7 @@ export class User extends BaseEntity {
   notificationPlanLeaseToken?: string;
   notificationPlanLeaseUntil?: Date;
   notificationPlanStartedAt?: Date;
+  notificationPlanWakeupAt?: Date;
 }
 
 export const userSchema = new EntitySchema<User, BaseEntity>({
@@ -113,6 +114,16 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
       name: 'users_notification_next_plan_at_id_index',
       properties: ['notificationNextPlanAt', 'id'],
       where: `"notification_next_plan_at" is not null and "deleted_at" is null and "deletion_state" = 'active'`,
+    },
+    {
+      name: 'users_notification_plan_lease_until_index',
+      properties: ['notificationPlanLeaseUntil'],
+      where: `"notification_plan_lease_token" is not null and "deleted_at" is null and "deletion_state" = 'active'`,
+    },
+    {
+      name: 'users_timezone_id_active_index',
+      properties: ['timezone', 'id'],
+      where: `"deleted_at" is null and "deletion_state" = 'active'`,
     },
     // Partial — almost every row is 'active', so the index stays tiny.
     {
@@ -268,6 +279,11 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
     notificationPlanStartedAt: {
       type: 'timestamptz',
       fieldName: 'notification_plan_started_at',
+      nullable: true,
+    },
+    notificationPlanWakeupAt: {
+      type: 'timestamptz',
+      fieldName: 'notification_plan_wakeup_at',
       nullable: true,
     },
   },

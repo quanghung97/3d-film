@@ -1,7 +1,10 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
-import { SendMessageCommand } from '@aws-sdk/client-sqs';
+import {
+  SendMessageCommand,
+  GetQueueAttributesCommand,
+} from '@aws-sdk/client-sqs';
 import { JobDispatcher } from '@common/sqs/services';
 import { SqsJobRegistry } from '@common/sqs/services';
 import { SqsQueueUrlResolver } from '@common/sqs/services';
@@ -25,8 +28,8 @@ class BillingJob {
   async handle(): Promise<void> {}
 }
 
-// 3 priority lanes (the active model) by QUEUE NAME. URLs are resolved via the
-// resolver mock; the `low` lane resolves to a .fifo URL to exercise the FIFO branch.
+// Normal and low are active publishing lanes. High is a legacy queue.
+// The low lane uses a FIFO URL to exercise FIFO support.
 const LANES: SqsLaneConfig[] = [
   { lane: 'high', queueName: 'jobs-high' },
   { lane: 'normal', queueName: 'jobs-normal' },
@@ -73,26 +76,71 @@ describe('JobDispatcher', () => {
 
   beforeEach(() => buildDispatcher(LANES));
 
+  it('counts visible, in-flight and delayed work on the actual lane', async () => {
+    sendMock.mockResolvedValueOnce({
+      Attributes: {
+        ApproximateNumberOfMessages: '12',
+        ApproximateNumberOfMessagesNotVisible: '3',
+        ApproximateNumberOfMessagesDelayed: '2',
+      },
+    });
+    expect(await dispatcher.getBacklog('normal')).toBe(17);
+    expect(resolveMock).toHaveBeenCalledWith('jobs-normal');
+    expect(sendMock.mock.calls[0][0]).toBeInstanceOf(GetQueueAttributesCommand);
+  });
+
+  it('uses the normal queue depth when the low lane is not configured', async () => {
+    await buildDispatcher([{ lane: 'normal', queueName: 'jobs-normal' }]);
+    expect(await dispatcher.getBacklog('low')).toBe(0);
+    expect(resolveMock).toHaveBeenCalledWith('jobs-normal');
+  });
+
   describe('dispatch — lane routing', () => {
-    it('routes to the high lane when lane:"high" is given (resolves URL by name)', async () => {
+    it('routes legacy high requests to normal even when high is configured', async () => {
       await dispatcher.dispatch(
         'email',
         { to: 'a@test.com' },
         { lane: 'high' },
       );
-      expect(resolveMock).toHaveBeenCalledWith('jobs-high');
+      expect(resolveMock).toHaveBeenCalledWith('jobs-normal');
       const cmd = sendMock.mock.calls[0][0] as SendMessageCommand;
-      expect(cmd.input.QueueUrl).toBe('https://sqs.test/jobs-high');
+      expect(cmd.input.QueueUrl).toBe('https://sqs.test/jobs-normal');
     });
 
-    it('defaults to the normal lane when no lane is given', async () => {
+    it('defaults to normal when no lane is given', async () => {
       await dispatcher.dispatch('email', { to: 'b@test.com' });
       expect(resolveMock).toHaveBeenCalledWith('jobs-normal');
       const cmd = sendMock.mock.calls[0][0] as SendMessageCommand;
       expect(cmd.input.QueueUrl).toBe('https://sqs.test/jobs-normal');
     });
 
-    it('falls back to normal when an unknown lane is given (no throw, QoS degrade)', async () => {
+    it('routes an explicit low request to the low queue', async () => {
+      await dispatcher.dispatch('email', { to: 'b@test.com' }, { lane: 'low' });
+      expect(resolveMock).toHaveBeenCalledWith('jobs-low.fifo');
+      const cmd = sendMock.mock.calls[0][0] as SendMessageCommand;
+      expect(cmd.input.QueueUrl).toBe('https://sqs.test/jobs-low.fifo');
+    });
+
+    it('routes legacy high work to normal with only normal and low configured', async () => {
+      await buildDispatcher(LANES.filter(({ lane }) => lane !== 'high'));
+      await dispatcher.dispatch(
+        'email',
+        { to: 'b@test.com' },
+        { lane: 'high' },
+      );
+      expect(resolveMock).toHaveBeenCalledWith('jobs-normal');
+      expect(sendMock.mock.calls[0][0].input.QueueUrl).toBe(
+        'https://sqs.test/jobs-normal',
+      );
+    });
+
+    it('falls back to normal when requested low queue is missing', async () => {
+      await buildDispatcher([{ lane: 'normal', queueName: 'jobs-normal' }]);
+      await dispatcher.dispatch('email', {}, { lane: 'low' });
+      expect(resolveMock).toHaveBeenCalledWith('jobs-normal');
+    });
+
+    it('uses normal for an unknown lane', async () => {
       await dispatcher.dispatch(
         'email',
         { to: 'c@test.com' },
@@ -120,7 +168,7 @@ describe('JobDispatcher', () => {
       const cmd = sendMock.mock.calls[0][0] as SendMessageCommand;
       expect(cmd.input.MessageAttributes?.sourceQueueUrl).toEqual({
         DataType: 'String',
-        StringValue: 'https://sqs.test/jobs-high',
+        StringValue: 'https://sqs.test/jobs-normal',
       });
     });
 
@@ -131,22 +179,41 @@ describe('JobDispatcher', () => {
   });
 
   describe('dispatch — delaySeconds', () => {
+    it('retains the delay for background work on the standard normal queue', async () => {
+      await buildDispatcher([
+        { lane: 'normal', queueName: 'jobs-normal' },
+        { lane: 'low', queueName: 'jobs-low' },
+      ]);
+      await dispatcher.dispatch('prepare-chart-film', {}, { delaySeconds: 30 });
+      const cmd = sendMock.mock.calls[0][0] as SendMessageCommand;
+      expect(cmd.input.QueueUrl).toBe('https://sqs.test/jobs-normal');
+      expect(cmd.input.DelaySeconds).toBe(30);
+    });
+
     it('clamps delaySeconds above 900 to 900', async () => {
-      await dispatcher.dispatch('email', {}, { delaySeconds: 5000 });
+      await dispatcher.dispatch(
+        'email',
+        {},
+        { delaySeconds: 5000, lane: 'normal' },
+      );
       expect(
         (sendMock.mock.calls[0][0] as SendMessageCommand).input.DelaySeconds,
       ).toBe(900);
     });
 
     it('omits DelaySeconds when negative (clamped to 0)', async () => {
-      await dispatcher.dispatch('email', {}, { delaySeconds: -10 });
+      await dispatcher.dispatch(
+        'email',
+        {},
+        { delaySeconds: -10, lane: 'normal' },
+      );
       expect(
         (sendMock.mock.calls[0][0] as SendMessageCommand).input.DelaySeconds,
       ).toBeUndefined();
     });
 
     it('omits DelaySeconds when 0 / not given', async () => {
-      await dispatcher.dispatch('email', {});
+      await dispatcher.dispatch('email', {}, { lane: 'normal' });
       expect(
         (sendMock.mock.calls[0][0] as SendMessageCommand).input.DelaySeconds,
       ).toBeUndefined();

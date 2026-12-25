@@ -8,15 +8,13 @@ import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { UPCOMING_TRANSITS_PLANNING_HORIZON_DAYS } from '@/modules/home/constants';
 import { AccountDeletionState } from '@/modules/account-deletion/enums';
 import { NotificationUpcomingCache } from '../entities/notification-upcoming-cache.entity';
+import { CoalescedRequests } from '@common/helpers';
 
 const CACHE_TTL_MS = 48 * 60 * 60_000;
 
 @Injectable()
 export class NotificationUpcomingCacheService {
-  private readonly inFlight = new Map<
-    string,
-    Promise<UpcomingTransitCardDto[]>
-  >();
+  private readonly inFlight = new CoalescedRequests<UpcomingTransitCardDto[]>();
 
   constructor(
     private readonly em: EntityManager,
@@ -26,6 +24,7 @@ export class NotificationUpcomingCacheService {
   async getForPlanning(
     user: User,
     birth: BirthData,
+    signal?: AbortSignal,
   ): Promise<UpcomingTransitCardDto[]> {
     if (!birth.chartId || !birth.customerId) return [];
     const cacheKey = createHash('sha256')
@@ -43,21 +42,18 @@ export class NotificationUpcomingCacheService {
         }),
       )
       .digest('hex');
-    const pending = this.inFlight.get(cacheKey);
-    if (pending) return pending;
-    const request = this.readOrFetch(cacheKey, user, birth);
-    this.inFlight.set(cacheKey, request);
-    try {
-      return await request;
-    } finally {
-      this.inFlight.delete(cacheKey);
-    }
+    return this.inFlight.run(
+      cacheKey,
+      (sharedSignal) => this.readOrFetch(cacheKey, user, birth, sharedSignal),
+      signal,
+    );
   }
 
   private async readOrFetch(
     cacheKey: string,
     user: User,
     birth: BirthData,
+    signal: AbortSignal,
   ): Promise<UpcomingTransitCardDto[]> {
     const em = this.em.fork();
     const cached = await em.findOne(
@@ -68,7 +64,9 @@ export class NotificationUpcomingCacheService {
     if (cached) return cached.cards;
     // This method succeeds only after all cursor pages are read. Never save a
     // partial response that could cancel events missing from later pages.
-    const cards = await this.upcoming.getForPlanning(user, birth);
+    signal.throwIfAborted();
+    const cards = await this.upcoming.getForPlanning(user, birth, signal);
+    signal.throwIfAborted();
     await em.transactional(async (tx) => {
       const current = await tx.findOne(
         User,
@@ -85,6 +83,7 @@ export class NotificationUpcomingCacheService {
         current.notificationPlanVersion !== (user.notificationPlanVersion ?? 0)
       )
         return;
+      signal.throwIfAborted();
       await tx.upsert(
         NotificationUpcomingCache,
         {

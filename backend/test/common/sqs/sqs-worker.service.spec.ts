@@ -21,6 +21,7 @@ import { pinoLoggerStub, mockPinoLoggers } from '../../config/logger-stub';
 
 const LANE: SqsLaneConfig = { lane: 'normal', queueName: 'jobs-normal' };
 const LANE_HIGH: SqsLaneConfig = { lane: 'high', queueName: 'jobs-high' };
+const LANE_LOW: SqsLaneConfig = { lane: 'low', queueName: 'jobs-low' };
 
 // URL a queue NAME resolves to (mirrors LocalStack shape; the exact prefix is
 // irrelevant — the worker must resolve the NAME via GetQueueUrl, never paste it).
@@ -35,6 +36,14 @@ function makeMessage(overrides = {}): any {
     Attributes: { ApproximateReceiveCount: '1' },
     ...overrides,
   };
+}
+
+function deferred<T = void>() {
+  let resolve: (value: T) => void;
+  const promise = new Promise<T>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve: resolve! };
 }
 
 // sendMock that answers GetQueueUrl by name, and passthrough for everything else.
@@ -318,15 +327,24 @@ describe('SqsWorkerService', () => {
   });
 
   describe('receive — lane polling (URL resolved by name)', () => {
-    it('always polls MaxNumberOfMessages=5 on the resolved URL', async () => {
+    it('receives at most two messages on the resolved URL', async () => {
       const worker = await createWorker([LANE]);
       await worker.receive(LANE, 1);
 
       const receives = sendMock.mock.calls.filter(
         (c) => c[0] instanceof ReceiveMessageCommand,
       );
-      expect(receives[0][0].input.MaxNumberOfMessages).toBe(5);
+      expect(receives[0][0].input.MaxNumberOfMessages).toBe(2);
       expect(receives[0][0].input.QueueUrl).toBe(urlFor('jobs-normal'));
+    });
+
+    it('requests one message when there is only one free handler slot', async () => {
+      const worker = await createWorker([LANE]);
+      await worker.receive(LANE, 1, 1);
+      const receives = sendMock.mock.calls.filter(
+        (c) => c[0] instanceof ReceiveMessageCommand,
+      );
+      expect(receives[0][0].input.MaxNumberOfMessages).toBe(1);
     });
 
     it('passes WaitTimeSeconds through and requests ApproximateReceiveCount', async () => {
@@ -357,60 +375,65 @@ describe('SqsWorkerService', () => {
     });
   });
 
-  describe('processBatch — bounded concurrency', () => {
-    // Messages within a poll run under WORKER_CONCURRENCY so a slow message
-    // cannot head-of-line-block the rest of the batch.
-    it('keeps at most five handler executions in flight', async () => {
+  describe('worker admission and capacity', () => {
+    it('refills one free slot while another handler runs, without prefetching', async () => {
       const worker = await createWorker([LANE]);
+      const gates = [deferred(), deferred(), deferred()];
+      const bothStarted = deferred();
+      const thirdStarted = deferred();
       let active = 0;
       let peak = 0;
-      const processOne = jest
+      const opened: number[] = [];
+      const messages = gates.map((_, index) =>
+        makeMessage({ MessageId: String(index), ReceiptHandle: String(index) }),
+      );
+      worker.receive = jest
+        .fn()
+        .mockResolvedValueOnce(messages.slice(0, 2))
+        .mockResolvedValueOnce(messages.slice(2))
+        .mockResolvedValue([]);
+      jest
         .spyOn(worker, 'processOne')
-        .mockImplementation(async () => {
+        .mockImplementation(async (_lane, message) => {
+          const index = Number(message.MessageId);
           active++;
           peak = Math.max(peak, active);
-          await Promise.resolve();
+          opened.push(index);
+          if (opened.length === 2) bothStarted.resolve();
+          if (index === 2) thirdStarted.resolve();
+          await gates[index].promise;
           active--;
           return { action: 'keep' };
         });
-      await worker.processBatch(
-        LANE,
-        Array.from({ length: 10 }, () => makeMessage()),
-      );
-      expect(processOne).toHaveBeenCalledTimes(10);
-      expect(peak).toBe(5);
-    });
-    it('processes every message in a batch (not just the first)', async () => {
-      const worker = await createWorker([LANE]);
-      const messages = [
-        makeMessage({ MessageId: 'm1', ReceiptHandle: 'r1' }),
-        makeMessage({ MessageId: 'm2', ReceiptHandle: 'r2' }),
-        makeMessage({ MessageId: 'm3', ReceiptHandle: 'r3' }),
-      ];
 
-      await worker.processBatch(LANE, messages);
-
-      const deletes = sendMock.mock.calls.filter(
-        (c) => c[0] instanceof DeleteMessageCommand,
-      );
-      expect(deletes.map((c) => c[0].input.ReceiptHandle).sort()).toEqual([
-        'r1',
-        'r2',
-        'r3',
-      ]);
+      const started = worker.start();
+      try {
+        await bothStarted.promise;
+        expect(worker.receive).toHaveBeenCalledTimes(1);
+        expect(worker.receive.mock.calls[0][2]).toBe(2);
+        gates[1].resolve();
+        await thirdStarted.promise;
+        expect(worker.receive).toHaveBeenCalledTimes(2);
+        expect(worker.receive.mock.calls[1][2]).toBe(1);
+        expect(opened).toEqual([0, 1, 2]);
+        expect(peak).toBe(2);
+      } finally {
+        const stopping = worker.onModuleDestroy();
+        gates.forEach((gate) => gate.resolve());
+        await Promise.all([started, stopping]);
+      }
     });
 
-    it('a slow message does not block a fast one in the same batch', async () => {
+    it('acknowledges a fast message immediately and polls again before the slow one finishes', async () => {
       const worker = await createWorker([LANE]);
-      let releaseSlow: () => void;
-      const slowGate = new Promise<void>((r) => {
-        releaseSlow = r;
-      });
+      const slowGate = deferred();
+      const nextPoll = deferred<Message[]>();
+      const reachedNextPoll = deferred();
 
       @SqsJob({ type: 'slow', queue: 'slow', tries: 3, backoff: 30 })
       class SlowJob implements SqsJobHandler {
         async handle(): Promise<void> {
-          await slowGate;
+          await slowGate.promise;
         }
       }
       registry.register('slow', new SlowJob());
@@ -425,41 +448,83 @@ describe('SqsWorkerService', () => {
         ReceiptHandle: 'fast-receipt',
       });
 
-      const batchDone = worker.processBatch(LANE, [slowMsg, fastMsg]);
-      await new Promise((r) => setTimeout(r, 5));
+      worker.receive = jest
+        .fn()
+        .mockResolvedValueOnce([slowMsg, fastMsg])
+        .mockImplementation(() => {
+          reachedNextPoll.resolve();
+          return nextPoll.promise;
+        });
 
-      const deletesBeforeRelease = sendMock.mock.calls.filter(
-        (c) => c[0] instanceof DeleteMessageCommand,
-      );
-      expect(
-        deletesBeforeRelease.some(
-          (c) => c[0].input.ReceiptHandle === 'fast-receipt',
-        ),
-      ).toBe(true);
-      expect(
-        deletesBeforeRelease.some(
-          (c) => c[0].input.ReceiptHandle === 'slow-receipt',
-        ),
-      ).toBe(false);
-
-      releaseSlow!();
-      await batchDone;
+      const started = worker.start();
+      try {
+        await reachedNextPoll.promise;
+        const deletes = sendMock.mock.calls.filter(
+          (c) => c[0] instanceof DeleteMessageCommand,
+        );
+        expect(deletes.map((c) => c[0].input.ReceiptHandle)).toEqual([
+          'fast-receipt',
+        ]);
+        expect(worker.receive.mock.calls[1][2]).toBe(1);
+      } finally {
+        const stopping = worker.onModuleDestroy();
+        slowGate.resolve();
+        nextPoll.resolve([]);
+        await Promise.all([started, stopping]);
+      }
 
       const deletesAfter = sendMock.mock.calls.filter(
         (c) => c[0] instanceof DeleteMessageCommand,
       );
       expect(deletesAfter).toHaveLength(2);
     });
+
+    it('admits only one low job and leaves the other slot available to normal', async () => {
+      const worker = await createWorker([LANE, LANE_LOW]);
+      const lowGate = deferred();
+      const normalGate = deferred();
+      const normalStarted = deferred();
+      worker.receive = jest
+        .fn()
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([makeMessage({ MessageId: 'low' })])
+        .mockResolvedValueOnce([makeMessage({ MessageId: 'normal' })])
+        .mockResolvedValue([]);
+      jest.spyOn(worker, 'processOne').mockImplementation(async (lane) => {
+        if (lane.lane === 'low') await lowGate.promise;
+        else {
+          normalStarted.resolve();
+          await normalGate.promise;
+        }
+        return { action: 'keep' };
+      });
+
+      const started = worker.start();
+      try {
+        await normalStarted.promise;
+        expect(
+          worker.receive.mock.calls.map(([lane, _wait, capacity]) => [
+            lane.lane,
+            capacity,
+          ]),
+        ).toEqual([
+          ['normal', 2],
+          ['low', 1],
+          ['normal', 1],
+        ]);
+      } finally {
+        const stopping = worker.onModuleDestroy();
+        lowGate.resolve();
+        normalGate.resolve();
+        await Promise.all([started, stopping]);
+      }
+    });
   });
 
   describe('priority loop', () => {
-    const LANES_ALL: SqsLaneConfig[] = [
-      LANE_HIGH,
-      LANE,
-      { lane: 'low', queueName: 'jobs-low' },
-    ];
+    const LANES_ALL: SqsLaneConfig[] = [LANE_HIGH, LANE, LANE_LOW];
 
-    it('drains high before low — high preempts when both have messages', async () => {
+    it('drains a configured legacy high queue before normal', async () => {
       const worker = await createWorker(LANES_ALL);
       const order: string[] = [];
 
@@ -477,7 +542,7 @@ describe('SqsWorkerService', () => {
       expect(order.length).toBeGreaterThanOrEqual(2);
     });
 
-    it('long-polls (WaitTimeSeconds=20) only on the lowest lane; others use 1', async () => {
+    it('keeps the lowest multi-lane poll bounded so new normal work is checked promptly', async () => {
       const worker = await createWorker(LANES_ALL);
       const waits: Record<string, number> = {};
 
@@ -493,7 +558,25 @@ describe('SqsWorkerService', () => {
 
       expect(waits['high']).toBe(1);
       expect(waits['normal']).toBe(1);
-      expect(waits['low']).toBe(20);
+      expect(waits['low']).toBe(5);
+    });
+
+    it('gives low a poll after four normal starts when normal remains busy', async () => {
+      const worker = await createWorker([LANE, LANE_LOW]);
+      const order: string[] = [];
+      worker.receive = jest.fn().mockImplementation(async (lane) => {
+        order.push(lane.lane);
+        if (lane.lane === 'low' || order.length >= 7) {
+          void worker.onModuleDestroy();
+          return [];
+        }
+        return [makeMessage()];
+      });
+      jest.spyOn(worker, 'processOne').mockResolvedValue({ action: 'keep' });
+
+      await worker.start();
+
+      expect(order).toEqual(['normal', 'normal', 'normal', 'normal', 'low']);
     });
 
     it('respects stopSignal between cycles (stops promptly)', async () => {
@@ -506,6 +589,7 @@ describe('SqsWorkerService', () => {
       });
       await worker.start();
       expect(ticks).toBeGreaterThanOrEqual(1);
+      expect(worker.receive.mock.calls[0][1]).toBe(20);
     });
   });
 
@@ -522,34 +606,54 @@ describe('SqsWorkerService', () => {
       await worker.start();
       expect(calls).toBeGreaterThanOrEqual(2);
     });
+
+    it('continues to the low queue when normal has reached its SQS in-flight limit', async () => {
+      const worker = await createWorker([LANE, LANE_LOW]);
+      const order: string[] = [];
+      worker.receive = jest.fn().mockImplementation(async (lane) => {
+        order.push(lane.lane);
+        if (lane.lane === 'normal') {
+          throw Object.assign(new Error('in-flight limit'), {
+            name: 'OverLimit',
+          });
+        }
+        void worker.onModuleDestroy();
+        return [];
+      });
+
+      await worker.start();
+      expect(order).toEqual(['normal', 'low']);
+    });
   });
 
   describe('drain in-flight on shutdown', () => {
     it('onModuleDestroy waits for an in-flight processOne to finish', async () => {
       const worker = await createWorker([LANE]);
 
-      let resolveHandle: () => void;
-      const gate = new Promise<void>((r) => {
-        resolveHandle = r;
-      });
+      const gate = deferred();
+      const nextPoll = deferred<Message[]>();
+      const reachedNextPoll = deferred();
       let done = false;
       jest.spyOn(worker, 'processOne').mockImplementation(async () => {
-        await gate;
+        await gate.promise;
         done = true;
       });
 
-      let ticks = 0;
-      worker.receive = jest.fn().mockImplementation(() => {
-        ticks++;
-        return Promise.resolve(ticks === 1 ? [makeMessage()] : []);
-      });
+      worker.receive = jest
+        .fn()
+        .mockResolvedValueOnce([makeMessage()])
+        .mockImplementation(() => {
+          reachedNextPoll.resolve();
+          return nextPoll.promise;
+        });
 
       const started = worker.start();
-      await new Promise((r) => setTimeout(r, 5));
+      await reachedNextPoll.promise;
       const destroy = worker.onModuleDestroy();
 
       expect(done).toBe(false);
-      resolveHandle!();
+      gate.resolve();
+      nextPoll.resolve([]);
       await destroy;
       await started;
       expect(done).toBe(true);
@@ -573,6 +677,13 @@ describe('SqsWorkerService', () => {
       await Promise.all([started, stopping]);
 
       expect(handle).not.toHaveBeenCalled();
+      const visibility = sendMock.mock.calls.filter(
+        (c) => c[0] instanceof ChangeMessageVisibilityCommand,
+      );
+      expect(visibility[0][0].input).toMatchObject({
+        ReceiptHandle: 'receipt-1',
+        VisibilityTimeout: 0,
+      });
     });
   });
 

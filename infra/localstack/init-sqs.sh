@@ -85,12 +85,10 @@ create_fifo_queue_pair() {
 }
 
 # ── Priority lanes — Laravel/lumina-style queue model ──────────────────────
-# Instead of one physical queue per job type, all job types share THREE lanes:
-# jobs-high, jobs-normal, jobs-low. The producer picks the lane (QoS only); the
-# job `type` lives in the message envelope. The worker drains high → normal →
-# low in a single sequential loop (1 message/cycle), so high always preempts
-# lower lanes (lumina workers/dispatcher.py + services/job_queue.py semantics).
-# One shared DLQ redrive target for all three lanes.
+# Producers share jobs-normal for push, planning and other default jobs.
+# jobs-low serves Ask/Synastry; jobs-high remains for older local configurations.
+# The worker receives only free slots (at most two), with at most one low job.
+# All lanes redrive to one shared DLQ.
 create_lane_queue() {
   local LANE="$1"                      # high | normal | low
   local REGION="${2:-ap-southeast-1}"

@@ -3,6 +3,7 @@ import {
   IsEnum,
   IsInt,
   Min,
+  Max,
   IsNotEmpty,
   IsNumber,
   IsString,
@@ -103,8 +104,8 @@ export class EnvironmentVariables {
   @IsOptional()
   AWS_SECRET_ACCESS_KEY: string = '';
 
-  /** Priority lane QUEUE NAMES — every job type shares these 3 lanes (producer
-   * picks the lane). Names only; URLs resolve via GetQueueUrl + SQS_ENDPOINT. */
+  /** Priority lane QUEUE NAMES — normal and low carry new work. High is
+   * optional for draining earlier deliveries. URLs resolve via GetQueueUrl. */
   @IsString()
   @IsOptional()
   SQS_JOBS_HIGH_QUEUE_NAME?: string;
@@ -134,6 +135,19 @@ export class EnvironmentVariables {
   @IsNumber()
   @IsOptional()
   SQS_MAX_RECEIVE_COUNT: number = 3;
+
+  /** Max planning commands claimed per 15-second tick and live plan leases. */
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  @IsOptional()
+  NOTIFICATION_PLAN_MAX_PER_TICK: number = 10;
+
+  @IsInt()
+  @Min(5)
+  @Max(300)
+  @IsOptional()
+  CALENDAR_CACHE_REFRESH_INTERVAL_SECONDS: number = 30;
 
   // JWT (Required — fail-fast)
   @IsString()

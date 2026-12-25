@@ -211,6 +211,7 @@ describe('UpcomingTransitsService.getUpcoming', () => {
         mode: 'western',
         horizonDays: 30,
       }),
+      { signal: undefined },
     );
   });
 
@@ -232,6 +233,25 @@ describe('UpcomingTransitsService.getUpcoming', () => {
         { customerId: 'cust-1', chartId: 'chart-1' },
       ),
     ).rejects.toThrow('continuation unavailable');
+  });
+
+  it('passes cancellation to Core and stops before fetching another planning page', async () => {
+    const controller = new AbortController();
+    const { service, vedic } = await setup({
+      upcomingTransits: jest.fn(async (_request, options) => {
+        expect(options.signal).toBe(controller.signal);
+        controller.abort(new Error('worker deadline'));
+        return page(cardsNumbered(20), 'cursor-1');
+      }),
+    });
+    await expect(
+      service.getForPlanning(
+        { id: 'u1' },
+        { customerId: 'cust-1', chartId: 'chart-1' },
+        controller.signal,
+      ),
+    ).rejects.toThrow('worker deadline');
+    expect(vedic.upcomingTransits).toHaveBeenCalledTimes(1);
   });
 
   it('preserves stale cursor details without returning a partial planning timeline', async () => {
@@ -264,6 +284,7 @@ describe('UpcomingTransitsService.getUpcoming', () => {
     expect(vedic.upcomingTransits).toHaveBeenCalledTimes(2);
     expect(vedic.upcomingTransits).toHaveBeenLastCalledWith(
       expect.objectContaining({ cursor: 'cursor-1' }),
+      { signal: undefined },
     );
   });
 
@@ -286,6 +307,7 @@ describe('UpcomingTransitsService.getUpcoming', () => {
         mode: 'western',
         currentTimezone: 'UTC',
       }),
+      { signal: undefined },
     );
   });
 

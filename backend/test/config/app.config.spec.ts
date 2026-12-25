@@ -6,6 +6,24 @@ describe('appConfigFactory', () => {
   const makeConfig = (values: Record<string, unknown>) =>
     ({ get: (key: string) => values[key] }) as unknown as ConfigService;
 
+  it('uses the same conservative scheduler budget by default and supports overrides', () => {
+    expect(appConfigFactory(makeConfig({})).notifications).toEqual({
+      planMaxPerTick: 10,
+      calendarRefreshIntervalSeconds: 30,
+    });
+    expect(
+      appConfigFactory(
+        makeConfig({
+          NOTIFICATION_PLAN_MAX_PER_TICK: 10,
+          CALENDAR_CACHE_REFRESH_INTERVAL_SECONDS: 30,
+        }),
+      ).notifications,
+    ).toEqual({
+      planMaxPerTick: 10,
+      calendarRefreshIntervalSeconds: 30,
+    });
+  });
+
   it('returns defaults when no env vars are set', () => {
     const config = appConfigFactory(makeConfig({}));
 

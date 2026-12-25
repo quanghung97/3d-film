@@ -101,6 +101,17 @@ describeDatabase('Notification intents on PostgreSQL', () => {
     );
     await migrate('db:migration:up');
     await migrateLease('db:migration:up');
+    // Keep the historical notification migration chain isolated while providing
+    // the current account planning metadata read by NotificationService.
+    await client.query(`
+      alter table users
+        add column notification_next_plan_at timestamptz default now(),
+        add column notification_plan_version int not null default 0,
+        add column notification_plan_lease_token uuid,
+        add column notification_plan_lease_until timestamptz,
+        add column notification_plan_started_at timestamptz,
+        add column notification_plan_wakeup_at timestamptz
+    `);
     orm = await MikroORM.init({
       host: process.env.DATABASE_HOST,
       port: Number(process.env.DATABASE_PORT),
@@ -624,7 +635,18 @@ describeDatabase('Notification intents on PostgreSQL', () => {
       limit: 100,
       offset: 0,
     });
-    expect(feed.data.some((row) => row.id === historyId)).toBe(true);
-    expect(feed.data.some((row) => row.id === careerId)).toBe(false);
+    // Earlier tests exercise a multi-page backlog. The historical item can
+    // appear on a later page because feed order uses sentAt.
+    const rows = [...feed.data];
+    for (let page = 2; page <= feed.meta.totalPages; page++) {
+      const next = await service.listFeed(userId, {
+        page,
+        limit: 100,
+        offset: (page - 1) * 100,
+      });
+      rows.push(...next.data);
+    }
+    expect(rows.some((row) => row.id === historyId)).toBe(true);
+    expect(rows.some((row) => row.id === careerId)).toBe(false);
   });
 });

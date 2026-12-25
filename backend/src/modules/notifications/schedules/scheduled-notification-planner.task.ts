@@ -17,7 +17,7 @@ export class ScheduledNotificationPlannerTask {
     private readonly upcomingCache: NotificationUpcomingCacheService,
   ) {}
 
-  @Cron('* * * * *')
+  @Cron('*/15 * * * * *')
   async tick(now = new Date()): Promise<void> {
     if (this.running) return;
     this.running = true;

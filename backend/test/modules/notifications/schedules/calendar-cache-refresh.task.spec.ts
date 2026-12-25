@@ -9,17 +9,23 @@ describe('CalendarCacheRefreshTask', () => {
       cleanup: jest.fn().mockResolvedValue(undefined),
     };
     const logger = { warn: jest.fn() };
+    const config = { notifications: { calendarRefreshIntervalSeconds: 30 } };
     return {
       calendar,
       logger,
-      task: new CalendarCacheRefreshTask(calendar, logger),
+      task: new CalendarCacheRefreshTask(calendar, logger, config),
     };
   };
 
-  it('processes a bounded sequential batch of three', async () => {
+  it('processes one month at the configured interval', async () => {
     const { calendar, task } = setup();
-    await task.tick();
-    expect(calendar.refreshPending).toHaveBeenCalledWith(3);
+    const now = new Date('2026-12-25T00:00:00Z');
+    await task.tick(now);
+    await task.tick(new Date(now.getTime() + 15_000));
+    expect(calendar.refreshPending).toHaveBeenCalledTimes(1);
+    expect(calendar.refreshPending).toHaveBeenCalledWith(1);
+    await task.tick(new Date(now.getTime() + 30_000));
+    expect(calendar.refreshPending).toHaveBeenCalledTimes(2);
   });
 
   it('skips overlapping ticks and recovers its guard after failure', async () => {
@@ -31,13 +37,14 @@ describe('CalendarCacheRefreshTask', () => {
           fail = reject;
         }),
     );
-    const first = task.tick();
-    await task.tick();
+    const now = Date.now();
+    const first = task.tick(new Date(now));
+    await task.tick(new Date(now + 30_000));
     expect(calendar.refreshPending).toHaveBeenCalledTimes(1);
     fail(new Error('temporary database error'));
     await first;
     expect(logger.warn).toHaveBeenCalledTimes(1);
-    await task.tick();
+    await task.tick(new Date(now + 30_000));
     expect(calendar.refreshPending).toHaveBeenCalledTimes(2);
   });
 

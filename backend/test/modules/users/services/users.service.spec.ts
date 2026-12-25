@@ -906,6 +906,7 @@ describe('UsersService.updateTimezone', () => {
         notificationPlanLeaseToken: null,
         notificationPlanLeaseUntil: null,
         notificationPlanStartedAt: null,
+        notificationPlanWakeupAt: null,
       },
     );
     expect(persisted.timezone).toBe('Asia/Ho_Chi_Minh');
@@ -1193,6 +1194,7 @@ describe('UsersService.updateLanguage', () => {
         notificationPlanLeaseToken: null,
         notificationPlanLeaseUntil: null,
         notificationPlanStartedAt: null,
+        notificationPlanWakeupAt: null,
       },
     );
     expect(persisted.language).toBe('fr');

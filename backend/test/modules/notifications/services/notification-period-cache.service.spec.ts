@@ -79,7 +79,10 @@ describe('NotificationPeriodCacheService', () => {
     });
     await ctx.service.computePratyantardasha(input);
     expect(ctx.vedic.computePratyantardasha).toHaveBeenCalledTimes(1);
-    expect(ctx.vedic.computePratyantardasha).toHaveBeenCalledWith(input);
+    expect(ctx.vedic.computePratyantardasha).toHaveBeenCalledWith(
+      input,
+      expect.any(AbortSignal),
+    );
   });
 
   it('coalesces in-flight calls in one process', async () => {

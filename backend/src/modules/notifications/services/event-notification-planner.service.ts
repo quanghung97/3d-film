@@ -6,7 +6,10 @@ import { User } from '@/modules/users/entities/user.entity';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { NotificationService } from './notification.service';
 import { NotificationPeriodCacheService } from './notification-period-cache.service';
-import type { NotificationPlanningCommand } from '../interfaces';
+import type {
+  NotificationPlanningCommand,
+  NotificationPlanningResult,
+} from '../interfaces';
 import { NotificationType } from '@common/enums';
 import { ConversationMode } from '@/modules/conversation/enums';
 import type {
@@ -41,7 +44,9 @@ export class EventNotificationPlannerService {
     birth: BirthData | null,
     now = new Date(),
     lease?: NotificationPlanningCommand,
-  ): Promise<boolean> {
+    signal?: AbortSignal,
+  ): Promise<NotificationPlanningResult> {
+    signal?.throwIfAborted();
     const expectedContext = this.deliveryContext(user, birth);
     if (!birth?.chartId) {
       return this.notifications.reconcileScheduled(
@@ -60,7 +65,8 @@ export class EventNotificationPlannerService {
     // Reconcile each source only after a complete successful read. A partner
     // outage leaves its previous durable schedule available for the next tick.
     try {
-      const periods = await this.periodIntents(user, birth, now);
+      const periods = await this.periodIntents(user, birth, now, signal);
+      signal?.throwIfAborted();
       const accepted = await this.notifications.reconcileScheduled(
         user.id,
         [NotificationType.DASHA_UPCOMING],
@@ -70,6 +76,7 @@ export class EventNotificationPlannerService {
       );
       if (!accepted) return false;
     } catch (error) {
+      signal?.throwIfAborted();
       complete = false;
       this.logger.warn(
         { err: error, userId: user.id },
@@ -77,7 +84,9 @@ export class EventNotificationPlannerService {
       );
     }
     try {
-      const cards = await this.upcoming.getForPlanning(user, birth);
+      signal?.throwIfAborted();
+      const cards = await this.upcoming.getForPlanning(user, birth, signal);
+      signal?.throwIfAborted();
       const intents: NotificationIntentInput[] = [];
       for (const card of cards) {
         const start = card.narrativeWindow?.startAtUtc;
@@ -122,6 +131,7 @@ export class EventNotificationPlannerService {
       );
       if (!accepted) return false;
     } catch (error) {
+      signal?.throwIfAborted();
       complete = false;
       this.logger.warn(
         { err: error, userId: user.id },
@@ -129,9 +139,19 @@ export class EventNotificationPlannerService {
       );
     }
     try {
-      if (!(await this.dailyCalendar.planUser(user, birth, now, lease)))
-        complete = false;
+      signal?.throwIfAborted();
+      const calendar = await this.dailyCalendar.planUser(
+        user,
+        birth,
+        now,
+        lease,
+        signal,
+      );
+      signal?.throwIfAborted();
+      if (calendar === false) complete = false;
+      if (complete && calendar === 'waiting-calendar') return calendar;
     } catch (error) {
+      signal?.throwIfAborted();
       complete = false;
       this.logger.warn(
         { err: error, userId: user.id },
@@ -145,6 +165,7 @@ export class EventNotificationPlannerService {
     user: User,
     birth: BirthData,
     now: Date,
+    signal?: AbortSignal,
   ): Promise<NotificationIntentInput[]> {
     const chart = birth.chartResult;
     const majors =
@@ -172,15 +193,21 @@ export class EventNotificationPlannerService {
           Date.parse(sub.startDate) > sourceEnd
         )
           continue;
-        const result = await this.periods.computePratyantardasha({
-          antarPlanet:
-            mode === ConversationMode.WESTERN
-              ? this.westernPlanet(sub.planet)
-              : sub.planet,
-          antarStartDate: sub.startDate,
-          antarEndDate: sub.endDate,
-          mode,
-        });
+        signal?.throwIfAborted();
+        const result = await this.periods.computePratyantardasha(
+          {
+            antarPlanet:
+              mode === ConversationMode.WESTERN
+                ? this.westernPlanet(sub.planet)
+                : sub.planet,
+            antarStartDate: sub.startDate,
+            antarEndDate: sub.endDate,
+            mode,
+          },
+          undefined,
+          signal,
+        );
+        signal?.throwIfAborted();
         for (const rawMinor of result.pratyantardasas) {
           const minor = periodBoundary({ ...rawMinor }, 'pratyantar');
           if (minor) contexts.push({ ...minor, mode, ancestors: [major, sub] });

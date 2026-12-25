@@ -56,35 +56,21 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Max messages pulled per poll (the SQS ReceiveMessage ceiling is 10), so
- * a single poll can hand the worker a whole batch to process concurrently. This
- * is the main lane's throughput lever — previously the lane pulled one message,
- * processed it to completion (a slow job could take its full timeout), then
- * polled again, so a single slow job stalled the entire lane.
+ * Shared per-instance limit for the small Dev and PRD tasks. Scale throughput
+ * with worker replicas; receive only messages that can start immediately.
  */
-const MAX_RECEIVE_BATCH = 5;
+const WORKER_CONCURRENCY = 2;
+const MAX_RECEIVE_BATCH = WORKER_CONCURRENCY;
+const LOW_LANE_CONCURRENCY = 1;
+const PRIORITY_BURST = 4;
+const EMPTY_POLL_BACKOFF_MS = 200;
 
 /**
- * How many messages from one batch run concurrently. A slow job (e.g. a push
- * near its timeout) no longer head-of-line-blocks the rest of the batch. Kept
- * equal to MAX_RECEIVE_BATCH so
- * the whole poll runs concurrently, but decoupled so the two can be tuned
- * independently. Per-unique-job pg_try_advisory_xact_lock still prevents the
- * same logical job running twice (cross-worker and within a batch).
- */
-const WORKER_CONCURRENCY = 5;
-
-/**
- * Polls the configured SQS **priority lanes** in a single loop and processes
- * the highest-priority lane that has messages first (Laravel/lumina `poll()`
- * semantics). Each poll's batch is processed with bounded concurrency;
- * horizontal scale = more worker processes competing on the same lane URLs.
- *
- * Lanes are drained in order high → normal → low. All lanes except the last are
- * short-polled (`WaitTimeSeconds=1`) so a busy higher lane is re-hit quickly;
- * the last lane long-polls (`WaitTimeSeconds=20`) so an idle worker parks on
- * SQS instead of hot-looping. After the polled batch settles the cycle restarts
- * from the top, so a steady stream of high work starves lower lanes — by design.
+ * Polls the configured SQS lanes in one loop and receives only enough messages
+ * to fill free handler slots. Normal work has priority, with periodic low
+ * polls for progress under sustained higher-priority load. Low can occupy one of
+ * the two slots per instance. An optional legacy high queue is drained first.
+ * Idle long polls keep the worker parked on SQS between deliveries.
  *
  * - On success: acks the message with a single DeleteMessage.
  * - On handler throw (before tries exhausted): does NOT delete, does NOT record
@@ -105,10 +91,12 @@ const WORKER_CONCURRENCY = 5;
 @Injectable()
 export class SqsWorkerService implements OnModuleDestroy {
   private stopSignal = false;
-  /** In-flight message promises — awaited on shutdown so we drain them. */
-  private readonly inFlight = new Set<Promise<void>>();
-  /** Outstanding long poll, drained on shutdown before providers are torn down. */
-  private pendingReceive: Promise<Message[]> | null = null;
+  /** Active handlers and their source lanes, including their acknowledgement. */
+  private readonly inFlight = new Map<Promise<void>, SqsLane>();
+  /** Outstanding poll, including returning any deliveries received on shutdown. */
+  private pendingReceive: Promise<number> | null = null;
+  private drainPromise: Promise<void> | null = null;
+  private priorityStartsSinceLow = 0;
   /** Lanes ordered high → low, built once in start(). */
   private lanes: SqsLaneConfig[] = [];
 
@@ -131,17 +119,29 @@ export class SqsWorkerService implements OnModuleDestroy {
    */
   async onModuleDestroy(): Promise<void> {
     this.stopSignal = true;
+    this.drainPromise ??= this.drain();
+    await this.drainPromise;
+  }
+
+  private async drain(): Promise<void> {
     if (this.inFlight.size === 0 && !this.pendingReceive) return;
 
     this.logger.info(
       `Shutdown — draining ${this.inFlight.size} in-flight message(s)`,
     );
-    const draining: Promise<unknown>[] = [...this.inFlight];
+    const draining: Promise<unknown>[] = [...this.inFlight.keys()];
     if (this.pendingReceive) draining.push(this.pendingReceive);
-    await Promise.race([
-      Promise.allSettled(draining),
-      sleep(SHUTDOWN_DRAIN_TIMEOUT_MS),
-    ]);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        Promise.allSettled(draining),
+        new Promise<void>((resolve) => {
+          timer = setTimeout(resolve, SHUTDOWN_DRAIN_TIMEOUT_MS);
+        }),
+      ]);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
   /** Begin polling (call once from the entry point, not from a module init). */
@@ -150,60 +150,115 @@ export class SqsWorkerService implements OnModuleDestroy {
     // sort defensively so the drain order is guaranteed regardless of input.
     this.lanes = [...this.configuredLanes].sort(LANE_ORDER);
     this.logger.info(
-      `SQS worker starting — ${this.lanes.length} lane(s): ${this.lanes.map((l) => l.lane).join(', ')}`,
+      `SQS worker starting — ${this.lanes.length} lane(s): ${this.lanes.map((l) => l.lane).join(', ')}; ` +
+        `concurrency=${WORKER_CONCURRENCY}, low=${LOW_LANE_CONCURRENCY}`,
     );
 
     await this.runPriorityLoop();
+    await this.drainPromise;
 
     this.logger.info('SQS worker stopped');
   }
 
   /**
-   * The single priority loop: drain lanes high → normal → low, one poll's batch
-   * at a time (processed with bounded concurrency). Ordering matters — high
-   * must be checked before lower lanes so a busy high lane always preempts them
-   * (Laravel priority).
+   * Wait for any occupied slot to finish when full. With a free slot, poll
+   * eligible lanes again without waiting for other messages to settle.
    */
   private async runPriorityLoop(): Promise<void> {
     while (!this.stopSignal) {
-      let currentLane: SqsLaneConfig | undefined;
-      try {
-        for (let i = 0; i < this.lanes.length; i++) {
-          if (this.stopSignal) break;
-          const lane = this.lanes[i];
-          currentLane = lane;
-          // Only the last lane long-polls (20s); the rest short-poll (1s) so a
-          // busy higher lane is re-hit quickly. When all lanes are empty the
-          // last lane's long-poll absorbs the idle wait instead of hot-looping.
-          const wait = i === this.lanes.length - 1 ? 20 : 1;
-          const messages = await this.receiveTracked(lane, wait);
-          if (this.stopSignal) break;
-          if (messages.length > 0) {
-            // Process the batch with bounded concurrency so one slow message
-            // can't head-of-line-block the rest. After the batch settles,
-            // restart the cycle from the top so a newly-arrived high message
-            // preempts any lower-lane work.
-            await this.processBatch(lane, messages);
+      if (this.inFlight.size >= WORKER_CONCURRENCY) {
+        await Promise.race(this.inFlight.keys());
+        continue;
+      }
+
+      const lanes = this.pollLanes();
+      let startedWork = false;
+      for (let i = 0; i < lanes.length; i++) {
+        if (this.stopSignal) break;
+        const lane = lanes[i];
+        const capacity = this.availableSlots(lane);
+        if (capacity <= 0) continue;
+
+        let wait = 1;
+        if (i === lanes.length - 1) {
+          // Keep multi-lane waits short so new normal work is checked promptly.
+          // The sole idle lane may long-poll for the full SQS interval.
+          wait = lanes.length > 1 ? 5 : 20;
+          if (this.inFlight.size > 0) wait = 2;
+        }
+        if (lane.lane === 'low') this.priorityStartsSinceLow = 0;
+
+        try {
+          const started = await this.receiveTracked(lane, wait, capacity);
+          if (started) {
+            startedWork = true;
+            if (lane.lane !== 'low') {
+              this.priorityStartsSinceLow = Math.min(
+                PRIORITY_BURST,
+                this.priorityStartsSinceLow + started,
+              );
+            }
             break;
           }
+        } catch (err) {
+          // A saturated or unavailable lane may fail its receive. Give another
+          // configured lane a chance after backing off from the error.
+          this.logger.error(
+            { err, lane: lane.lane },
+            `Priority loop error; recovering in ${LOOP_ERROR_BACKOFF_MS}ms`,
+          );
+          if (!this.stopSignal) await sleep(LOOP_ERROR_BACKOFF_MS);
         }
-      } catch (err) {
-        // Self-heal: an unexpected throw (including a receive error) must not
-        // kill the loop. Back off briefly and continue.
-        this.logger.error(
-          { err, lane: currentLane?.lane },
-          `Priority loop error; recovering in ${LOOP_ERROR_BACKOFF_MS}ms`,
-        );
-        await sleep(LOOP_ERROR_BACKOFF_MS);
       }
+      // A queue at its in-flight limit or a local emulator can return an
+      // empty poll immediately. Avoid spinning when no lane has available work.
+      if (!startedWork && !this.stopSignal) await sleep(EMPTY_POLL_BACKOFF_MS);
     }
+  }
+
+  /** Allow one low poll after a higher-priority burst when a low slot is free. */
+  private pollLanes(): SqsLaneConfig[] {
+    const available = this.lanes.filter(
+      (lane) => this.availableSlots(lane) > 0,
+    );
+    if (this.priorityStartsSinceLow >= PRIORITY_BURST) {
+      const lowIndex = available.findIndex((lane) => lane.lane === 'low');
+      if (lowIndex > 0) available.unshift(...available.splice(lowIndex, 1));
+    }
+    return available;
+  }
+
+  private availableSlots(lane: SqsLaneConfig): number {
+    const slots = WORKER_CONCURRENCY - this.inFlight.size;
+    if (lane.lane !== 'low') return slots;
+    const activeLow = [...this.inFlight.values()].filter(
+      (active) => active === 'low',
+    ).length;
+    return Math.min(slots, LOW_LANE_CONCURRENCY - activeLow);
   }
 
   private async receiveTracked(
     lane: SqsLaneConfig,
     waitSeconds: number,
-  ): Promise<Message[]> {
-    const promise = this.receive(lane, waitSeconds);
+    maxMessages: number,
+  ): Promise<number> {
+    const promise = (async () => {
+      const messages = await this.receive(lane, waitSeconds, maxMessages);
+      if (this.stopSignal) {
+        if (messages.length) {
+          const queueUrl = await this.urlResolver.resolve(lane.queueName);
+          await Promise.all(
+            messages.map((message) =>
+              this.tryChangeVisibility(queueUrl, message.ReceiptHandle!, 0),
+            ),
+          );
+        }
+        return 0;
+      }
+
+      for (const message of messages) this.startMessage(lane, message);
+      return messages.length;
+    })();
     this.pendingReceive = promise;
     try {
       return await promise;
@@ -212,38 +267,22 @@ export class SqsWorkerService implements OnModuleDestroy {
     }
   }
 
-  /**
-   * Process a poll's messages with bounded concurrency (WORKER_CONCURRENCY),
-   * mirroring OutboxRelayTask's DISPATCH_CONCURRENCY pattern. A slow message can
-   * no longer head-of-line-block the rest of the batch. Individual failures are
-   * swallowed inside processOne (it decides delete/keep and self-heals), so we
-   * await allSettled and never abort the batch on one bad message. Each message
-   * is still tracked in inFlight so shutdown drains all of them.
-   */
-  private async processBatch(
-    lane: SqsLaneConfig,
-    messages: Message[],
-  ): Promise<void> {
-    for (let i = 0; i < messages.length; i += WORKER_CONCURRENCY) {
-      const slice = messages.slice(i, i + WORKER_CONCURRENCY);
-      await Promise.allSettled(
-        slice.map((msg) => this.trackMessage(this.processOne(lane, msg))),
-      );
-    }
-  }
-
-  /** Track an in-flight message promise so shutdown can drain it. */
-  private async trackMessage(msg: Promise<unknown>): Promise<void> {
-    const wrapped = msg.then(
-      () => undefined,
-      () => undefined,
-    );
-    this.inFlight.add(wrapped);
-    try {
-      await msg;
-    } finally {
-      this.inFlight.delete(wrapped);
-    }
+  /** Keep the slot occupied through the handler's acknowledgement or retry. */
+  private startMessage(lane: SqsLaneConfig, message: Message): void {
+    const tracked = this.processOne(lane, message)
+      .then(
+        () => undefined,
+        (err) => {
+          this.logger.error(
+            { err, lane: lane.lane, message_id: message.MessageId },
+            'Unexpected SQS message processing failure',
+          );
+        },
+      )
+      .finally(() => {
+        this.inFlight.delete(tracked);
+      });
+    this.inFlight.set(tracked, lane.lane);
   }
 
   /**
@@ -253,12 +292,16 @@ export class SqsWorkerService implements OnModuleDestroy {
    *
    * The lane carries a queue NAME; the URL is resolved via GetQueueUrl (cached).
    */
-  async receive(lane: SqsLaneConfig, waitSeconds: number): Promise<Message[]> {
+  async receive(
+    lane: SqsLaneConfig,
+    waitSeconds: number,
+    maxMessages = MAX_RECEIVE_BATCH,
+  ): Promise<Message[]> {
     const queueUrl = await this.urlResolver.resolve(lane.queueName);
     const result = await this.sqs.send(
       new ReceiveMessageCommand({
         QueueUrl: queueUrl,
-        MaxNumberOfMessages: MAX_RECEIVE_BATCH,
+        MaxNumberOfMessages: Math.min(maxMessages, MAX_RECEIVE_BATCH),
         WaitTimeSeconds: waitSeconds,
         // ApproximateReceiveCount lets processOne detect the terminal attempt.
         MessageSystemAttributeNames: ['ApproximateReceiveCount'],

@@ -241,7 +241,10 @@ describe('VedicPeriodCacheService personalized periods', () => {
     const ctx = setup();
     const { mode, ...input } = INPUT;
     await ctx.service.computePratyantardasha(input, CONTEXT);
-    expect(ctx.vedic.computePratyantardasha).toHaveBeenCalledWith(input);
+    expect(ctx.vedic.computePratyantardasha).toHaveBeenCalledWith(
+      input,
+      expect.any(AbortSignal),
+    );
     expect(
       ctx.vedic.computePratyantardasha.mock.calls[0][0],
     ).not.toHaveProperty('mode');
@@ -277,10 +280,13 @@ describe('VedicPeriodCacheService personalized periods', () => {
     );
     await ctx.service.computePratyantardasha(input);
     expect(ctx.vedic.computePratyantardasha).toHaveBeenCalledTimes(1);
-    expect(ctx.vedic.computePratyantardasha).toHaveBeenCalledWith({
-      ...input,
-      mode: 'vedic',
-    });
+    expect(ctx.vedic.computePratyantardasha).toHaveBeenCalledWith(
+      {
+        ...input,
+        mode: 'vedic',
+      },
+      expect.any(AbortSignal),
+    );
     expect([...ctx.rows.values()][0].userId).toBeNull();
     expect([...ctx.rows.values()][0].language).toBeNull();
     expect(ctx.em.transactional).not.toHaveBeenCalled();

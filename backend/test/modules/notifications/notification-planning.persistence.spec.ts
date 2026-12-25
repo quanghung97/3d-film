@@ -29,6 +29,8 @@ import { NotificationUpcomingCacheService } from '@/modules/notifications/servic
 import { EventNotificationPlannerService } from '@/modules/notifications/services/event-notification-planner.service';
 import { NotificationService } from '@/modules/notifications/services/notification.service';
 import { NotificationType } from '@common/enums';
+import { reminderSendSchema } from '@/modules/notifications/entities/reminder-send.entity';
+import { EngagementPushTask } from '@/modules/notifications/schedules/engagement-push.task';
 import { NotificationPlanningSubscriber } from '@/modules/notifications/subscribers/notification-planning.subscriber';
 import { UsersService } from '@/modules/users/services/users.service';
 import { userOnboardingSchema } from '@/modules/onboarding/entities/user-onboarding.entity';
@@ -46,6 +48,9 @@ if (
 const describeDatabase = enabled ? describe : describe.skip;
 const execFileAsync = promisify(execFile);
 const baseMigration = 'Migration20261014064916_NotificationPlanning';
+const periodPersistenceMigration =
+  'Migration20261016130000_PeriodCachePersistence';
+const periodLanguageMigration = 'Migration20261016140000_PeriodCacheLanguage';
 const dueIndex = 'users_notification_next_plan_at_id_index';
 const future = new Date('2099-01-01T00:00:00Z');
 
@@ -118,9 +123,10 @@ describeDatabase('Notification planning on PostgreSQL', () => {
     dispatch,
     planning: new NotificationPlanningService(
       orm.em,
-      { dispatch },
+      { dispatch, getBacklog: jest.fn().mockResolvedValue(0) },
       planner,
       logger,
+      { notifications: { planMaxPerTick: 10 } },
     ),
   });
   const notifications = () =>
@@ -171,6 +177,7 @@ describeDatabase('Notification planning on PostgreSQL', () => {
         notificationSchema,
         notificationPeriodCacheSchema,
         notificationUpcomingCacheSchema,
+        reminderSendSchema,
         userOnboardingSchema,
         consentSchema,
       ],
@@ -182,6 +189,9 @@ describeDatabase('Notification planning on PostgreSQL', () => {
     // Build the pre-change schema so the migration is tested on existing rows.
     await sql(
       'drop table notification_upcoming_caches, notification_period_caches',
+    );
+    await sql(
+      'alter table birth_data drop chart_result_expires_at, drop chart_result_language',
     );
     await sql(`drop index "${dueIndex}"`);
     await sql(
@@ -214,6 +224,8 @@ describeDatabase('Notification planning on PostgreSQL', () => {
       sql('select * from notifications where user_id = ?', [legacyId]),
     ]);
     await migrate('db:migration:up', baseMigration);
+    await migrate('db:migration:up', periodPersistenceMigration);
+    await migrate('db:migration:up', periodLanguageMigration);
   }, 60_000);
 
   afterAll(async () => {
@@ -229,19 +241,22 @@ describeDatabase('Notification planning on PostgreSQL', () => {
   });
 
   beforeEach(async () => {
+    await sql('delete from reminder_sends');
     await sql('delete from notification_upcoming_caches');
     await sql('delete from notification_period_caches');
     await sql('delete from notifications where user_id <> ?', [legacyId]);
     await sql('delete from birth_data where owner_user_id <> ?', [legacyId]);
     await sql('delete from users where id <> ?', [legacyId]);
     await sql(
-      'update users set notification_next_plan_at = ?, notification_plan_lease_token = null, notification_plan_lease_until = null, notification_plan_started_at = null where id = ?',
+      'update users set notification_next_plan_at = ?, notification_plan_lease_token = null, notification_plan_lease_until = null, notification_plan_started_at = null, notification_plan_wakeup_at = null where id = ?',
       [future, legacyId],
     );
   });
 
   // Migration CLI processes include TypeScript startup as well as DDL.
   it('preserves users, birth data and notification rows through migration down/up', async () => {
+    await migrate('db:migration:down', periodLanguageMigration);
+    await migrate('db:migration:down', periodPersistenceMigration);
     await migrate('db:migration:down', baseMigration);
     const legacyAfter = await Promise.all([
       sql(
@@ -253,6 +268,8 @@ describeDatabase('Notification planning on PostgreSQL', () => {
     ]);
     expect(legacyAfter).toEqual(legacyBefore);
     await migrate('db:migration:up', baseMigration);
+    await migrate('db:migration:up', periodPersistenceMigration);
+    await migrate('db:migration:up', periodLanguageMigration);
     const bootstrapped = await fetch(legacyId);
     expect(bootstrapped.notificationPlanVersion).toBe(0);
     expect(bootstrapped.notificationNextPlanAt.getTime()).toBeLessThanOrEqual(
@@ -516,7 +533,7 @@ describeDatabase('Notification planning on PostgreSQL', () => {
       deletionState: 'deletion_pending',
     });
     await seedUser({ notificationNextPlanAt: due, deletedAt: new Date() });
-    const failedId = users[0].id;
+    const failedId = users.map((user) => user.id).sort()[0];
     const dispatch = jest.fn(async (_type, command) => {
       const claimed = await fetch(command.userId);
       expect(claimed.notificationPlanLeaseToken).toBe(command.leaseToken);
@@ -524,15 +541,81 @@ describeDatabase('Notification planning on PostgreSQL', () => {
       if (command.userId === failedId) throw new Error('SQS unavailable');
     });
     const ctx = setup(undefined, dispatch);
-    expect(await tick(ctx.planning)).toBe(100);
-    expect(
-      new Set(dispatch.mock.calls.map(([, command]) => command.userId)),
-    ).toEqual(new Set(users.map((user) => user.id)));
+    const replica = setup(undefined, dispatch);
+    expect(await tick(ctx.planning)).toBe(9);
+    const refills = await Promise.all([
+      tick(ctx.planning),
+      tick(replica.planning),
+    ]);
+    expect(refills.reduce((total, count) => total + count, 0)).toBe(1);
+    expect(await tick(ctx.planning)).toBe(0);
+    expect(dispatch).toHaveBeenCalledTimes(11);
     expect(ctx.planner.planUser).not.toHaveBeenCalled();
     const failed = await fetch(failedId);
     expect(failed.notificationPlanLeaseToken).toBeNull();
     expect(failed.notificationNextPlanAt.getTime()).toBeGreaterThan(Date.now());
+    const completed = dispatch.mock.calls
+      .map(([, command]) => command)
+      .filter((command) => command.userId !== failedId)
+      .slice(0, 2);
+    await Promise.all(completed.map((command) => ctx.planning.plan(command)));
+    expect(await tick(ctx.planning)).toBe(2);
+    expect(dispatch).toHaveBeenCalledTimes(13);
+    const selected = dispatch.mock.calls.map(([, command]) => command.userId);
+    expect(new Set(selected).size).toBe(13);
+    expect(selected.every((id) => users.some((user) => user.id === id))).toBe(
+      true,
+    );
     expect(await tick(ctx.planning)).toBe(0);
+  });
+
+  it('retains calendar readiness arriving during an active planning lease', async () => {
+    const user = await seedUser();
+    await seedBirth(user);
+    const planner = {
+      planUser: jest.fn(async () => {
+        await sql(
+          'update users set notification_plan_wakeup_at = now() where id = ?',
+          [user.id],
+        );
+        return 'waiting-calendar';
+      }),
+    };
+    const ctx = setup(planner);
+    await tick(ctx.planning);
+    await ctx.planning.plan(ctx.dispatch.mock.calls[0][1]);
+    const ready = await fetch(user.id);
+    expect(ready.notificationPlanWakeupAt).toBeNull();
+    expect(ready.notificationPlanLeaseToken).toBeNull();
+    expect(ready.notificationNextPlanAt.getTime()).toBeLessThanOrEqual(
+      Date.now() + 1000,
+    );
+    expect(await tick(ctx.planning)).toBe(1);
+  });
+
+  it('selects only due accounts without an existing weekly reminder slot on PostgreSQL', async () => {
+    const eligible = await seedUser({ timezone: 'Asia/Ho_Chi_Minh' });
+    const claimed = await seedUser({ timezone: 'Asia/Ho_Chi_Minh' });
+    await seedUser({
+      timezone: 'Asia/Ho_Chi_Minh',
+      deletionState: 'deletion_pending',
+    });
+    await seedUser({ timezone: 'UTC' });
+    await sql(
+      'insert into reminder_sends (user_id, notification_type, scheduled_local_date) values (?, ?, ?)',
+      [claimed.id, 'vedic-tip', '2026-12-23'],
+    );
+    const notifications = {
+      recordIntent: jest.fn().mockResolvedValue('intent-1'),
+      dispatchPending: jest.fn().mockResolvedValue(undefined),
+    };
+    const first = new EngagementPushTask(logger, orm.em, notifications);
+    const second = new EngagementPushTask(logger, orm.em, notifications);
+    const now = new Date('2026-12-23T12:35:00Z');
+    await Promise.all([first.tick(now), second.tick(now)]);
+    expect(notifications.recordIntent).toHaveBeenCalledTimes(1);
+    expect(notifications.recordIntent.mock.calls[0][1]).toBe(eligible.id);
+    expect(notifications.dispatchPending).toHaveBeenCalledWith(['intent-1']);
   });
 
   it('recovers an abandoned lease and rejects its older queued command', async () => {

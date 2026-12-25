@@ -9,8 +9,11 @@ const meta = getSqsJobMetadata(PlanUserNotificationsJob);
 describe('PlanUserNotificationsJob', () => {
   it('delegates the validated command and declares a finite non-transactional handler', async () => {
     const planning = { plan: jest.fn().mockResolvedValue(undefined) };
-    await new PlanUserNotificationsJob(planning).handle(command);
-    expect(planning.plan).toHaveBeenCalledWith(command);
+    const controller = new AbortController();
+    await new PlanUserNotificationsJob(planning).handle(command, {
+      signal: controller.signal,
+    });
+    expect(planning.plan).toHaveBeenCalledWith(command, controller.signal);
     expect(meta).toEqual(
       expect.objectContaining({
         type: 'notification-plan',

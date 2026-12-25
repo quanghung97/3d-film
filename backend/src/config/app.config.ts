@@ -28,6 +28,12 @@ export interface AppConfig {
     poolMax: number;
   };
 
+  // Notification planning and calendar preparation
+  notifications: {
+    planMaxPerTick: number;
+    calendarRefreshIntervalSeconds: number;
+  };
+
   // JWT
   jwt: {
     secret: string;
@@ -195,6 +201,19 @@ export const appConfigFactory = (
       logging: getEnvVar(configService, 'DATABASE_LOGGING', false),
       poolMin: getEnvVar(configService, 'DATABASE_POOL_MIN', 2),
       poolMax: getEnvVar(configService, 'DATABASE_POOL_MAX', 10),
+    },
+
+    notifications: {
+      planMaxPerTick: getEnvVar(
+        configService,
+        'NOTIFICATION_PLAN_MAX_PER_TICK',
+        10,
+      ),
+      calendarRefreshIntervalSeconds: getEnvVar(
+        configService,
+        'CALENDAR_CACHE_REFRESH_INTERVAL_SECONDS',
+        30,
+      ),
     },
 
     jwt: {

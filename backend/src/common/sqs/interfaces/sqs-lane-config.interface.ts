@@ -1,10 +1,9 @@
 /**
- * Priority lane — the physical SQS queue a job is routed to. Three lanes are
- * shared by every job type: `high`, `normal`, `low`. The producer picks the
- * lane (QoS only); the job `type` rides in the message envelope and is routed
- * by the handler registry. This is the Laravel/lumina-style lane model
- * (`services/job_queue.py` `PRIORITIES`), where draining high before low gives
- * strict priority without a server-side priority concept.
+ * Priority lane — the physical SQS queue a job is routed to. Producers use
+ * `normal` for push, planning and other default jobs and `low` for
+ * Conversation/Synastry generation. Workers can also consume an optional
+ * legacy `high` queue. The job `type` rides in the message envelope and is
+ * routed by the handler registry.
  *
  * The lane carries a **queue NAME**, not a full URL. The URL is resolved at
  * runtime via SQS `GetQueueUrl` (so you never paste the

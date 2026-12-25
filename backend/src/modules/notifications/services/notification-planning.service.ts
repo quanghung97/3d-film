@@ -1,17 +1,22 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import { JobDispatcher } from '@common/sqs/services';
+import { advisoryLockKeys } from '@common/sqs/helpers';
+import type { AppConfig } from '@/config/app.config';
 import { User } from '@/modules/users/entities/user.entity';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
-import type { NotificationPlanningCommand } from '../interfaces';
+import type {
+  NotificationPlanningCommand,
+  NotificationPlanningResult,
+} from '../interfaces';
 import { EventNotificationPlannerService } from './event-notification-planner.service';
 
 const LEASE_MS = 10 * 60_000;
 const RETRY_MS = 5 * 60_000;
+const WAITING_CALENDAR_RECHECK_MS = 60 * 60_000;
 const REFRESH_MS = 24 * 60 * 60_000;
-const PAGE_SIZE = 100;
-const MAX_PAGES_PER_TICK = 10;
+const PUBLISH_CONCURRENCY = 5;
 
 @Injectable()
 export class NotificationPlanningService {
@@ -21,63 +26,105 @@ export class NotificationPlanningService {
     private readonly planner: EventNotificationPlannerService,
     @InjectPinoLogger(NotificationPlanningService.name)
     private readonly logger: PinoLogger,
+    @Inject('APP_CONFIG') private readonly config: AppConfig,
   ) {}
 
   async dispatchDue(now = new Date()): Promise<number> {
-    const em = this.em.fork();
-    let dispatched = 0;
-    for (let page = 0; page < MAX_PAGES_PER_TICK; page++) {
-      // One statement claims only due accounts and leaves a durable recovery
-      // time before publication. No chart blobs or network calls under a lock.
-      const commands = await em.execute<NotificationPlanningCommand[]>(
+    // Keep a small reservoir of queued/running plans and refill it as jobs finish.
+    const maxOutstanding = this.config.notifications.planMaxPerTick;
+    const maxQueueBacklog = maxOutstanding * 2;
+    let queueCapacity = maxQueueBacklog;
+    try {
+      queueCapacity = Math.max(
+        0,
+        maxQueueBacklog - (await this.jobs.getBacklog('normal')),
+      );
+    } catch (error) {
+      // The durable planning lease cap still applies when queue depth is unavailable.
+      this.logger.warn(
+        { err: error },
+        'notification planning queue depth unavailable',
+      );
+    }
+    if (queueCapacity === 0) return 0;
+
+    const commands = await this.em.fork().transactional(async (tx) => {
+      // Serialize the capacity check and claim across overlapping scheduler replicas.
+      const connection = tx.getConnection();
+      const [gate] = await connection.execute<{ locked: boolean }[]>(
+        'select pg_try_advisory_xact_lock(?, ?) as locked',
+        advisoryLockKeys('notification-plan-dispatch-capacity:v1'),
+        'all',
+        tx.getTransactionContext(),
+      );
+      if (!gate?.locked) return [];
+
+      const [outstanding] = await tx.execute<{ count: string }[]>(
+        `select count(*) as count from (
+          select 1 from users
+          where notification_plan_lease_token is not null
+            and notification_plan_lease_until > ?
+            and deleted_at is null and deletion_state = 'active'
+          limit ?
+        ) active_plans`,
+        [now, maxOutstanding],
+      );
+      const limit = Math.min(
+        queueCapacity,
+        maxOutstanding - Number(outstanding.count),
+      );
+      if (limit <= 0) return [];
+      const leaseUntil = new Date(now.getTime() + LEASE_MS);
+      // One short claim transaction reserves only the available planning capacity.
+      return tx.execute<NotificationPlanningCommand[]>(
         `with due as (
           select id from users
           where notification_next_plan_at <= ?
+            and (notification_plan_lease_token is null or notification_plan_lease_until is null or notification_plan_lease_until <= ?)
             and deleted_at is null and deletion_state = 'active'
           order by notification_next_plan_at, id
           limit ? for update skip locked
         )
         update users u set notification_next_plan_at = ?,
           notification_plan_lease_token = gen_random_uuid(),
-          notification_plan_lease_until = ?, notification_plan_started_at = null
+          notification_plan_lease_until = ?, notification_plan_started_at = null,
+          notification_plan_wakeup_at = null
         from due where u.id = due.id
         returning u.id as "userId", u.notification_plan_version as version,
           u.notification_plan_lease_token as "leaseToken"`,
-        [
-          now,
-          PAGE_SIZE,
-          new Date(now.getTime() + LEASE_MS),
-          new Date(now.getTime() + LEASE_MS),
-        ],
+        [now, now, limit, leaseUntil, leaseUntil],
       );
-      if (!commands.length) break;
-      // Bound concurrent SQS sends while filling the scalable worker lane.
-      for (let i = 0; i < commands.length; i += 10) {
-        await Promise.all(
-          commands.slice(i, i + 10).map(async (command) => {
-            try {
-              await this.jobs.dispatch(
-                'notification-plan',
-                { ...command },
-                { lane: 'low' },
-              );
-              dispatched++;
-            } catch (error) {
-              await this.finish(command, false, false, new Date());
-              this.logger.warn(
-                { err: error, userId: command.userId },
-                'notification planning publication deferred',
-              );
-            }
-          }),
-        );
-      }
-      if (commands.length < PAGE_SIZE) break;
+    });
+
+    let dispatched = 0;
+    for (let i = 0; i < commands.length; i += PUBLISH_CONCURRENCY) {
+      await Promise.all(
+        commands.slice(i, i + PUBLISH_CONCURRENCY).map(async (command) => {
+          try {
+            await this.jobs.dispatch(
+              'notification-plan',
+              { ...command },
+              { lane: 'normal' },
+            );
+            dispatched++;
+          } catch (error) {
+            await this.finish(command, false, false, new Date());
+            this.logger.warn(
+              { err: error, userId: command.userId },
+              'notification planning publication deferred',
+            );
+          }
+        }),
+      );
     }
     return dispatched;
   }
 
-  async plan(command: NotificationPlanningCommand): Promise<void> {
+  async plan(
+    command: NotificationPlanningCommand,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    signal?.throwIfAborted();
     const em = this.em.fork();
     const now = new Date();
     // Duplicate deliveries cannot start the same queued lease twice. Source
@@ -94,9 +141,10 @@ export class NotificationPlanningService {
     );
     const user = users[0];
     if (!user) return;
-    let complete = false;
+    let result: NotificationPlanningResult = false;
     let hasChart = false;
     try {
+      signal?.throwIfAborted();
       const birth = await em.findOne(
         BirthData,
         { ownerUserId: user.id },
@@ -111,36 +159,48 @@ export class NotificationPlanningService {
         },
       );
       hasChart = !!birth?.chartId;
-      complete = await this.planner.planUser(
+      signal?.throwIfAborted();
+      const planned = await this.planner.planUser(
         user,
         birth as BirthData | null,
         now,
         command,
+        signal,
       );
+      signal?.throwIfAborted();
+      result = planned;
     } catch (error) {
+      signal?.throwIfAborted();
       this.logger.warn(
         { err: error, userId: user.id },
         'notification planning deferred',
       );
     } finally {
-      await this.finish(command, complete, hasChart);
+      await this.finish(command, result, hasChart);
     }
   }
 
   private async finish(
     command: NotificationPlanningCommand,
-    complete: boolean,
+    result: NotificationPlanningResult,
     hasChart: boolean,
     now = new Date(),
   ): Promise<void> {
-    const next = complete
-      ? hasChart
-        ? new Date(now.getTime() + REFRESH_MS)
-        : null
-      : new Date(now.getTime() + RETRY_MS);
+    const next =
+      result === true
+        ? hasChart
+          ? new Date(now.getTime() + REFRESH_MS)
+          : null
+        : new Date(
+            now.getTime() +
+              (result === 'waiting-calendar'
+                ? WAITING_CALENDAR_RECHECK_MS
+                : RETRY_MS),
+          );
     await this.em.fork().execute(
-      `update users set notification_next_plan_at = ?, notification_plan_lease_token = null,
-         notification_plan_lease_until = null, notification_plan_started_at = null
+      `update users set notification_next_plan_at = least(?::timestamptz, notification_plan_wakeup_at),
+         notification_plan_lease_token = null, notification_plan_lease_until = null,
+         notification_plan_started_at = null, notification_plan_wakeup_at = null
        where id = ? and notification_plan_version = ? and notification_plan_lease_token = ?`,
       [next, command.userId, command.version, command.leaseToken],
     );

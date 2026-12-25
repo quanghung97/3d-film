@@ -138,6 +138,7 @@ export class UpcomingTransitsService {
   async getForPlanning(
     user: User,
     birth: BirthData,
+    signal?: AbortSignal,
   ): Promise<UpcomingTransitCardDto[]> {
     if (!birth.customerId || !birth.chartId) return [];
     const request: UpcomingTransitsRequest = {
@@ -152,10 +153,12 @@ export class UpcomingTransitsService {
     const cursors = new Set<string>();
     let cursor: string | undefined;
     do {
-      const page = await this.vedic.upcomingTransits({
-        ...request,
-        ...(cursor ? { cursor } : {}),
-      });
+      signal?.throwIfAborted();
+      const page = await this.vedic.upcomingTransits(
+        { ...request, ...(cursor ? { cursor } : {}) },
+        { signal },
+      );
+      signal?.throwIfAborted();
       cards.push(...this.toCardDtos(page.cards));
       cursor = page.nextCursor || undefined;
       if (cursor && cursors.has(cursor))

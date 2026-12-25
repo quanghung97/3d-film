@@ -367,6 +367,37 @@ describe('VedicRestClient', () => {
     });
   });
 
+  it('aborts the period fetch with the caller deadline', async () => {
+    const controller = new AbortController();
+    const reason = new Error('worker deadline');
+    let requestSignal: AbortSignal;
+    global.fetch.mockImplementation((_url, init) => {
+      requestSignal = init.signal;
+      return new Promise((_, reject) => {
+        requestSignal.addEventListener(
+          'abort',
+          () => reject(requestSignal.reason),
+          {
+            once: true,
+          },
+        );
+      });
+    });
+
+    const pending = service.computePratyantardasha(
+      {
+        antarPlanet: 'Mercury',
+        antarStartDate: '2026-01-01',
+        antarEndDate: '2027-01-01',
+      },
+      controller.signal,
+    );
+    controller.abort(reason);
+
+    await expect(pending).rejects.toBe(reason);
+    expect(requestSignal.aborted).toBe(true);
+  });
+
   it('preserves the Core status when a period error envelope omits its message', async () => {
     global.fetch.mockResolvedValue({
       ok: false,

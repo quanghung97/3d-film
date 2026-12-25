@@ -8,5 +8,6 @@ export function notificationPlanInvalidation() {
     notificationPlanLeaseToken: null,
     notificationPlanLeaseUntil: null,
     notificationPlanStartedAt: null,
+    notificationPlanWakeupAt: null,
   };
 }

@@ -34,6 +34,17 @@ describe('parseLaneConfigs', () => {
     expect(lanes.map((l) => l.lane)).toEqual(['normal']);
   });
 
+  it('uses normal and low without provisioning a high queue', () => {
+    expect(
+      parseLaneConfigs(
+        fakeConfig({
+          SQS_JOBS_NORMAL_QUEUE_NAME: 'jobs-normal',
+          SQS_JOBS_LOW_QUEUE_NAME: 'jobs-low',
+        }),
+      ).map((lane) => lane.lane),
+    ).toEqual(['normal', 'low']);
+  });
+
   it('throws at boot when all lane QUEUE NAMEs are unset', () => {
     expect(() => parseLaneConfigs(fakeConfig({}))).toThrow(/no SQS lane/i);
   });

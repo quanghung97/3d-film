@@ -1832,6 +1832,40 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "uuid"
+        },
+        "refresh_lease_token": {
+          "name": "refresh_lease_token",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "refresh_lease_until": {
+          "name": "refresh_lease_until",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
         }
       },
       "indexes": [
@@ -1897,6 +1931,17 @@
           "keyName": "calendar_month_caches_user_id_index",
           "primary": false,
           "unique": false
+        },
+        {
+          "columnNames": [
+            "refresh_lease_until"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "calendar_month_caches_refresh_lease_until_index",
+          "primary": false,
+          "unique": false,
+          "where": "\"refresh_lease_until\" is not null"
         }
       ],
       "checks": [],
@@ -12823,6 +12868,23 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "string"
+        },
+        "notification_plan_wakeup_at": {
+          "name": "notification_plan_wakeup_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
         }
       },
       "indexes": [
@@ -12899,6 +12961,29 @@
           "keyName": "users_quota_subject_id_index",
           "primary": false,
           "unique": false
+        },
+        {
+          "columnNames": [
+            "notification_plan_lease_until"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "users_notification_plan_lease_until_index",
+          "primary": false,
+          "unique": false,
+          "where": "\"notification_plan_lease_token\" is not null and \"deleted_at\" is null and \"deletion_state\" = 'active'"
+        },
+        {
+          "columnNames": [
+            "timezone",
+            "id"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "users_timezone_id_active_index",
+          "primary": false,
+          "unique": false,
+          "where": "\"deleted_at\" is null and \"deletion_state\" = 'active'"
         }
       ],
       "checks": [

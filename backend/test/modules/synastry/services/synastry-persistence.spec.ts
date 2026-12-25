@@ -434,7 +434,7 @@ databaseSuite(
       expect((await reserve()).id).not.toBe(dto.id);
     });
 
-    it('recovers a legacy SENDING outbox command after a relay crash and preserves the low lane', async () => {
+    it('recovers a legacy SENDING outbox command after a relay crash and routes to the low lane', async () => {
       const em = orm.em.fork();
       const row = em.create(OutboxMessage, {
         type: 'synastry-reply',

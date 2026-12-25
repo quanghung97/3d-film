@@ -27,6 +27,26 @@ const fixtureWithout = (...keys: FixtureKey[]): Record<string, unknown> => {
   return fixture;
 };
 
+describe('notification scheduler budget', () => {
+  it('parses per-environment limits', () => {
+    const config = validate({
+      ...fullValidFixture,
+      NOTIFICATION_PLAN_MAX_PER_TICK: '10',
+      CALENDAR_CACHE_REFRESH_INTERVAL_SECONDS: '30',
+    });
+    expect(config.NOTIFICATION_PLAN_MAX_PER_TICK).toBe(10);
+    expect(config.CALENDAR_CACHE_REFRESH_INTERVAL_SECONDS).toBe(30);
+  });
+  it.each([
+    ['NOTIFICATION_PLAN_MAX_PER_TICK', '0'],
+    ['NOTIFICATION_PLAN_MAX_PER_TICK', '101'],
+    ['CALENDAR_CACHE_REFRESH_INTERVAL_SECONDS', '2'],
+    ['CALENDAR_CACHE_REFRESH_INTERVAL_SECONDS', '301'],
+  ])('rejects invalid %s=%s', (key, value) => {
+    expect(() => validate({ ...fullValidFixture, [key]: value })).toThrow(key);
+  });
+});
+
 describe('config.validation - public bootstrap configuration', () => {
   it('preserves the existing bootstrap defaults when the optional env vars are absent', () => {
     const result = validate({ ...fullValidFixture });

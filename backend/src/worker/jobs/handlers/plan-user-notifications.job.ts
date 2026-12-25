@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import { SqsJob, SqsPayloadSchema } from '@common/sqs/decorators';
-import { SqsJobHandler } from '@common/sqs/interfaces';
+import { SqsJobHandler, SqsJobExecutionContext } from '@common/sqs/interfaces';
 import type { NotificationPlanningCommand } from '@/modules/notifications/interfaces';
 import { NotificationPlanningService } from '@/modules/notifications/services/notification-planning.service';
 
@@ -48,7 +48,10 @@ const payloadSchema: SqsPayloadSchema = {
 export class PlanUserNotificationsJob implements SqsJobHandler {
   constructor(private readonly planning: NotificationPlanningService) {}
 
-  async handle(payload: NotificationPlanningCommand): Promise<void> {
-    await this.planning.plan(payload);
+  async handle(
+    payload: NotificationPlanningCommand,
+    context?: SqsJobExecutionContext,
+  ): Promise<void> {
+    await this.planning.plan(payload, context?.signal);
   }
 }

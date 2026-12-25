@@ -1,6 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 
 export * from './pagination.helper';
+export * from './coalesced-requests';
 
 // Helper functions
 export const formatSchemaName = (companyId: string): string => {

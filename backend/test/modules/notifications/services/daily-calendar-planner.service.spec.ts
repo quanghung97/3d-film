@@ -111,7 +111,7 @@ describe('DailyCalendarPlannerService', () => {
     ctx.calendar.queueMonth.mockResolvedValue(null);
     expect(
       await ctx.service.planUser(user, birth, new Date('2026-10-15T00:00:00Z')),
-    ).toBe(false);
+    ).toBe('waiting-calendar');
     expect(ctx.notifications.reconcileScheduled).not.toHaveBeenCalled();
   });
 
@@ -122,7 +122,7 @@ describe('DailyCalendarPlannerService', () => {
     );
     expect(
       await ctx.service.planUser(user, birth, new Date('2026-10-30T00:00:00Z')),
-    ).toBe(false);
+    ).toBe('waiting-calendar');
     expect(
       ctx.calendar.queueMonth.mock.calls.map(([, month]) => month),
     ).toEqual(['2026-10', '2026-11']);

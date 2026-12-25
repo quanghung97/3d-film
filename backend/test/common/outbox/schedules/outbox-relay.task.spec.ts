@@ -98,6 +98,17 @@ describe('OutboxRelayTask', () => {
     expect(flush).toHaveBeenCalledTimes(1);
   });
 
+  it('dispatches user-requested Synastry generation to the low lane', async () => {
+    const payload = { turnId: 'turn-1' };
+    rows = [makeRow({ type: 'synastry-reply', payload })];
+    await buildRelay();
+    await relay.tick();
+    expect(dispatch).toHaveBeenCalledWith('synastry-reply', payload, {
+      lane: 'low',
+    });
+    expect(rows[0].status).toBe(OutboxStatus.SENT);
+  });
+
   it('leaves a row PENDING and increments attempts on transient failure', async () => {
     // One attempt below the cap → still retryable next sweep.
     rows = [makeRow({ attempts: OUTBOX_CONSTANTS.RELAY_MAX_ATTEMPTS - 2 })];

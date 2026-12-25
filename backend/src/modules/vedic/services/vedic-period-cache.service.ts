@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { EntityManager, LockMode } from '@mikro-orm/postgresql';
 
 import { AppException } from '@common/exceptions';
+import { CoalescedRequests } from '@common/helpers';
 import { AccountDeletionState } from '@/modules/account-deletion/enums';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { NotificationPeriodCache } from '@/modules/notifications/entities/notification-period-cache.entity';
@@ -21,7 +22,7 @@ import { VedicRestClient } from './vedic-rest-client.service';
 
 @Injectable()
 export class VedicPeriodCacheService {
-  private readonly inFlight = new Map<string, Promise<PratyantardashaResult>>();
+  private readonly inFlight = new CoalescedRequests<PratyantardashaResult>();
 
   constructor(
     private readonly em: EntityManager,
@@ -31,6 +32,7 @@ export class VedicPeriodCacheService {
   async computePratyantardasha(
     input: ComputePratyantardashaInput,
     context?: PeriodCacheContext,
+    signal?: AbortSignal,
   ): Promise<PratyantardashaResult> {
     if ((input.chartId && !context?.userId) || (context && !input.chartId)) {
       throw new AppException('RES-002', 409);
@@ -56,21 +58,19 @@ export class VedicPeriodCacheService {
       )
       .digest('hex');
     const inFlightKey = `${key}:${context?.language ?? ''}:${context?.accountLanguage ?? ''}`;
-    const pending = this.inFlight.get(inFlightKey);
-    if (pending) return pending;
-    const request = this.readOrCompute(key, normalized, context);
-    this.inFlight.set(inFlightKey, request);
-    try {
-      return await request;
-    } finally {
-      this.inFlight.delete(inFlightKey);
-    }
+    return this.inFlight.run(
+      inFlightKey,
+      (sharedSignal) =>
+        this.readOrCompute(key, normalized, context, sharedSignal),
+      signal,
+    );
   }
 
   private async readOrCompute(
     cacheKey: string,
     input: ComputePratyantardashaInput,
-    context?: PeriodCacheContext,
+    context: PeriodCacheContext | undefined,
+    signal: AbortSignal,
   ): Promise<PratyantardashaResult> {
     const em = this.em.fork();
     const cached = await em.findOne(
@@ -85,7 +85,9 @@ export class VedicPeriodCacheService {
     );
     if (cached) return cached.result;
     // Core runs outside locks; only the final ownership check and write lock.
-    const computed = await this.vedic.computePratyantardasha(input);
+    signal.throwIfAborted();
+    const computed = await this.vedic.computePratyantardasha(input, signal);
+    signal.throwIfAborted();
     const result = context
       ? {
           ...computed,
@@ -146,6 +148,7 @@ export class VedicPeriodCacheService {
         ) {
           throw new AppException('RES-002', 409);
         }
+        signal.throwIfAborted();
         await save(tx);
         await tx.nativeDelete(NotificationPeriodCache, {
           userId: context.userId,
@@ -153,6 +156,7 @@ export class VedicPeriodCacheService {
         });
       });
     } else {
+      signal.throwIfAborted();
       await save(em);
     }
     return result;

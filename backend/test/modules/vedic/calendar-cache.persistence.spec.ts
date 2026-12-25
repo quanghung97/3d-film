@@ -74,6 +74,7 @@ describeDatabase('Calendar month cache on PostgreSQL', () => {
         { personalizedCalendar: core },
         identity,
         logger,
+        { notifications: { calendarRefreshIntervalSeconds: 15 } },
       ),
     };
   };
@@ -141,7 +142,7 @@ describeDatabase('Calendar month cache on PostgreSQL', () => {
           ? { ssl: { rejectUnauthorized: false } }
           : {},
       entities: [userSchema, birthDataSchema, calendarMonthCacheSchema],
-      pool: { min: 0, max: 5 },
+      pool: { min: 0, max: 1 },
     };
     // The caller applies real migrations to the guarded disposable database.
     orm = await MikroORM.init(options);
@@ -394,19 +395,27 @@ describeDatabase('Calendar month cache on PostgreSQL', () => {
     try {
       await apiEntered.promise;
       await expect(second.service.refreshPending(1)).resolves.toBe(0);
-      // REASON: observe the real PostgreSQL advisory-lock waiter, not a timer.
-      const deadline = Date.now() + 3000;
-      let waiting = 0;
-      while (!waiting && Date.now() < deadline) {
-        const result = await orm.em.fork().execute(
-          `select count(*)::int as waiting from pg_stat_activity
-           where datname = current_database() and wait_event_type = 'Lock'
-           and wait_event = 'advisory'`,
-        );
-        waiting = result[0].waiting;
-        if (!waiting) await new Promise((resolve) => setTimeout(resolve, 20));
+      // The Core RPC is blocked, but the only connection remains usable and
+      // the durable lease prevents either replica from admitting another RPC.
+      let timer;
+      try {
+        const query = Promise.race([
+          orm.em.fork().execute('select 1 as available'),
+          new Promise((_, reject) => {
+            timer = setTimeout(
+              () => reject(new Error('DB connection pinned during Core RPC')),
+              2000,
+            );
+          }),
+        ]);
+        await expect(query).resolves.toEqual([{ available: 1 }]);
+      } finally {
+        clearTimeout(timer);
       }
-      expect(waiting).toBeGreaterThan(0);
+      const cached = await rows(context.userId);
+      expect(
+        cached.find((row) => row.request.month === '2028-02').refreshLeaseToken,
+      ).toBeTruthy();
       expect(core).toHaveBeenCalledTimes(1);
       expect(maximum).toBe(1);
     } finally {
@@ -418,6 +427,47 @@ describeDatabase('Calendar month cache on PostgreSQL', () => {
     expect(maximum).toBe(1);
     expect((await rows(context.userId)).every((row) => row.result)).toBe(true);
   }, 15_000);
+
+  it('fences a late response after another replica reclaims the expired refresh lease', async () => {
+    const context = await seed();
+    const entered = deferred();
+    const release = deferred();
+    const firstCore = jest.fn(async (input) => {
+      entered.resolve();
+      await release.promise;
+      return resultFor(input);
+    });
+    const secondCore = jest.fn(async (input) => ({
+      days: resultFor(input).days.map((day) => ({
+        ...day,
+        dayTags: [{ tag: 'neutral' }],
+      })),
+    }));
+    const first = setup(orm.em, firstCore);
+    const second = setup(otherOrm.em, secondCore);
+    await first.service.queueMonth(context, '2028-02');
+    const running = first.service.refreshPending(1);
+    await entered.promise;
+    const [claimed] = await rows(context.userId);
+    await otherOrm.em.fork().nativeUpdate(
+      CalendarMonthCache,
+      { id: claimed.id },
+      {
+        refreshLeaseUntil: new Date(Date.now() - 1000),
+        lastAttemptAt: new Date(Date.now() - 60_000),
+      },
+    );
+    try {
+      expect(await second.service.refreshPending(1)).toBe(1);
+    } finally {
+      release.resolve();
+      await running;
+    }
+    const [finished] = await rows(context.userId);
+    expect(finished.result.days[0].dayTags).toEqual([{ tag: 'neutral' }]);
+    expect(finished.refreshLeaseToken).toBeNull();
+    expect(finished.refreshLeaseUntil).toBeNull();
+  });
 
   it('commits exponential backoff and respects it after a service restart', async () => {
     const context = await seed();
@@ -573,7 +623,7 @@ describeDatabase('Calendar month cache on PostgreSQL', () => {
       .nativeUpdate(
         CalendarMonthCache,
         { id: inert.id },
-        { lastAttemptAt: new Date(Date.now() - 3000) },
+        { lastAttemptAt: new Date(Date.now() - 16000) },
       );
     await expect(second.service.refreshPending(1)).resolves.toBe(1);
     const [completed] = await rows(context.userId);

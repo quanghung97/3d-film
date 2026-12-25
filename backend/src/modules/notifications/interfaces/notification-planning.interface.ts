@@ -4,3 +4,6 @@ export type NotificationPlanningCommand = {
   version: number;
   leaseToken: string;
 };
+
+/** Waiting for a durable cache result is distinct from a failed planning attempt. */
+export type NotificationPlanningResult = boolean | 'waiting-calendar';

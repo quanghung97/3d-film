@@ -3,7 +3,10 @@ import { CalendarMonthCacheService } from '@/modules/vedic/services/calendar-mon
 import { User } from '@/modules/users/entities/user.entity';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { NotificationService } from './notification.service';
-import type { NotificationPlanningCommand } from '../interfaces';
+import type {
+  NotificationPlanningCommand,
+  NotificationPlanningResult,
+} from '../interfaces';
 import type { NotificationIntentInput } from '../interfaces';
 import type { CalendarCacheContext } from '@/modules/vedic/interfaces';
 import { NotificationType } from '@common/enums';
@@ -23,7 +26,9 @@ export class DailyCalendarPlannerService {
     birth: BirthData | null,
     now = new Date(),
     lease?: NotificationPlanningCommand,
-  ): Promise<boolean> {
+    signal?: AbortSignal,
+  ): Promise<NotificationPlanningResult> {
+    signal?.throwIfAborted();
     const context = {
       chartId: birth?.chartId ?? null,
       timezone: user.timezone ?? 'UTC',
@@ -62,12 +67,14 @@ export class DailyCalendarPlannerService {
     let complete = true;
     let currentAvailable = false;
     for (const requestedMonth of months) {
+      signal?.throwIfAborted();
       // Enqueue only: SQS planning never performs the expensive Core month call.
       const result = await this.calendar.queueMonth(
         source,
         requestedMonth,
         now,
       );
+      signal?.throwIfAborted();
       if (!result) {
         complete = false;
         continue;
@@ -123,7 +130,8 @@ export class DailyCalendarPlannerService {
         });
       }
     }
-    if (!currentAvailable) return false;
+    signal?.throwIfAborted();
+    if (!currentAvailable) return 'waiting-calendar';
     const accepted = await this.notifications.reconcileScheduled(
       user.id,
       [NotificationType.DAILY_CALENDAR],
@@ -131,6 +139,8 @@ export class DailyCalendarPlannerService {
       context,
       lease,
     );
-    return accepted && complete;
+    signal?.throwIfAborted();
+    if (!accepted) return false;
+    return complete ? true : 'waiting-calendar';
   }
 }

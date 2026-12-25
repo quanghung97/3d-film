@@ -4,9 +4,6 @@ import type { ConversationMode } from '@/modules/conversation/enums/conversation
 export interface EngagementCandidate {
   userId: string;
   type: NotificationType;
-  scheduledLocalDate: string;
-  time: string;
-  timezone: string;
   lang: string;
   mode: ConversationMode;
 }

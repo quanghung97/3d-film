@@ -43,6 +43,14 @@ function matches(value, filter) {
   return value == filter;
 }
 
+function matchesQuery(row, query) {
+  return Object.entries(query).every(([key, value]) =>
+    key === '$or'
+      ? value.some((part) => matchesQuery(row, part))
+      : matches(row[key], value),
+  );
+}
+
 function setup() {
   const rows = new Map();
   const user = {
@@ -67,7 +75,7 @@ function setup() {
       if (entity === User) return user;
       if (entity === BirthData) return birth;
       const matching = [...rows.values()].filter((row) =>
-        Object.entries(query).every(([key, value]) => matches(row[key], value)),
+        matchesQuery(row, query),
       );
       const orders = Object.entries(options.orderBy ?? {});
       matching.sort((a, b) => {
@@ -87,18 +95,23 @@ function setup() {
     }),
     nativeUpdate: jest.fn(async (entity, query, patch) => {
       if (entity === User) return 1;
-      for (const row of rows.values())
-        if (
-          Object.entries(query).every(([key, value]) =>
-            matches(row[key], value),
-          )
-        )
-          Object.assign(row, patch);
-      return 1;
+      const matched = [...rows.values()].filter((row) =>
+        matchesQuery(row, query),
+      );
+      matched.forEach((row) => Object.assign(row, patch));
+      return matched.length;
     }),
     remove: jest.fn((row) => rows.delete(row.cacheKey)),
     flush: jest.fn().mockResolvedValue(undefined),
-    execute: jest.fn().mockResolvedValue([]),
+    execute: jest.fn(async (sql, params) => {
+      if (sql.includes('notification_plan_wakeup_at')) {
+        if (user.notificationPlanLeaseToken == null) {
+          user.notificationNextPlanAt = params[0];
+          user.notificationPlanWakeupAt = null;
+        } else user.notificationPlanWakeupAt = params[1];
+      }
+      return [];
+    }),
     getConnection: () => connection,
     getTransactionContext: () => ({}),
   };
@@ -116,6 +129,7 @@ function setup() {
     }),
   };
   const logger = { warn: jest.fn() };
+  const config = { notifications: { calendarRefreshIntervalSeconds: 15 } };
   return {
     rows,
     user,
@@ -125,7 +139,8 @@ function setup() {
     vedic,
     identity,
     logger,
-    cache: new CalendarMonthCacheService(em, vedic, identity, logger),
+    config,
+    cache: new CalendarMonthCacheService(em, vedic, identity, logger, config),
   };
 }
 
@@ -198,7 +213,7 @@ describe('CalendarMonthCacheService', () => {
   });
 
   it('computes then serves the API from DB without Core calls or identity healing', async () => {
-    const { cache, rows, vedic, identity, em } = setup();
+    const { cache, rows, vedic, identity, user } = setup();
     const input = { from: '2026-10-05', to: '2026-10-08' };
     const result = await cache.getRange(CONTEXT.userId, input);
     expect(result.days.map((day) => day.date)).toEqual([
@@ -221,11 +236,7 @@ describe('CalendarMonthCacheService', () => {
       NOW.getTime() + 30_000,
     );
     expect([...rows.values()][0].nextAttemptAt).toBeNull();
-    expect(em.nativeUpdate).toHaveBeenCalledWith(
-      User,
-      { id: CONTEXT.userId, notificationPlanLeaseToken: null },
-      { notificationNextPlanAt: NOW },
-    );
+    expect(user.notificationNextPlanAt).toEqual(NOW);
     identity.getOrHeal.mockClear();
     vedic.personalizedCalendar.mockClear();
     expect(await cache.getRange(CONTEXT.userId, input)).toEqual(result);
@@ -302,21 +313,43 @@ describe('CalendarMonthCacheService', () => {
     );
   });
 
-  it('processes current month ahead of prefetch and caps one batch at three sequential calls', async () => {
+  it('releases its transaction and database connection before calling Core', async () => {
+    const { cache, em, vedic, rows } = setup();
+    let activeTransactions = 0;
+    em.transactional = async (callback) => {
+      activeTransactions++;
+      try {
+        return await callback(em);
+      } finally {
+        activeTransactions--;
+      }
+    };
+    await cache.queueMonth(CONTEXT, '2026-10');
+    vedic.personalizedCalendar.mockImplementation(async (input) => {
+      expect(activeTransactions).toBe(0);
+      return monthResult(input.from, input.to);
+    });
+    await cache.refreshPending(1);
+    expect([...rows.values()][0].result).not.toBeNull();
+  });
+
+  it('processes current month first, at most one background month per configured interval', async () => {
     const { cache, vedic } = setup();
     for (const month of ['2026-11', '2026-12', '2026-10', '2027-01'])
       await cache.queueMonth(CONTEXT, month);
-    const batch = cache.refreshPending(50);
-    await jest.runAllTimersAsync();
-    expect(await batch).toBe(3);
+    expect(await cache.refreshPending(50)).toBe(1);
+    expect(await cache.refreshPending(50)).toBe(0);
+    jest.setSystemTime(new Date(NOW.getTime() + 15_000));
+    expect(await cache.refreshPending(50)).toBe(1);
+    jest.setSystemTime(new Date(NOW.getTime() + 30_000));
+    expect(await cache.refreshPending(50)).toBe(1);
     expect(
       vedic.personalizedCalendar.mock.calls.map(([input]) => input.from),
     ).toEqual(['2026-10-01', '2026-11-01', '2026-12-01']);
-    expect(Date.now()).toBe(NOW.getTime() + 4_000);
   });
 
   it('persists exponential per-month backoff and global outage cooldown across service instances', async () => {
-    const { cache, rows, em, vedic, identity, logger } = setup();
+    const { cache, rows, em, vedic, identity, logger, config } = setup();
     await cache.queueMonth(CONTEXT, '2026-10');
     await cache.queueMonth(CONTEXT, '2026-11');
     vedic.personalizedCalendar.mockRejectedValue(
@@ -334,6 +367,7 @@ describe('CalendarMonthCacheService', () => {
       vedic,
       identity,
       logger,
+      config,
     );
     expect(await restarted.refreshPending()).toBe(0);
     expect(vedic.personalizedCalendar).toHaveBeenCalledTimes(1);
@@ -397,11 +431,11 @@ describe('CalendarMonthCacheService', () => {
     expect(row.result).toBeNull();
     expect(row.nextAttemptAt).toBeNull();
     expect(row.lastAttemptAt).toEqual(NOW);
-    expect(em.nativeUpdate).not.toHaveBeenCalledWith(
-      User,
-      expect.anything(),
-      expect.anything(),
-    );
+    expect(
+      em.execute.mock.calls.some(([sql]) =>
+        sql.includes('notification_plan_wakeup_at'),
+      ),
+    ).toBe(false);
   });
 
   it('requeues an inert month after account recovery restores the same source', async () => {
@@ -418,10 +452,10 @@ describe('CalendarMonthCacheService', () => {
     const lastAttempt = row.lastAttemptAt;
 
     user.deletionState = 'active';
-    jest.setSystemTime(new Date(NOW.getTime() + 2_000));
+    jest.setSystemTime(new Date(NOW.getTime() + 15_000));
     await cache.queueMonth(CONTEXT, '2026-10');
 
-    expect(row.nextAttemptAt).toEqual(new Date(NOW.getTime() + 2_000));
+    expect(row.nextAttemptAt).toEqual(new Date(NOW.getTime() + 15_000));
     expect(row.lastAttemptAt).toBe(lastAttempt);
     expect(await cache.refreshPending(1)).toBe(1);
     expect(await cache.queueMonth(CONTEXT, '2026-10')).toEqual(
@@ -461,7 +495,61 @@ describe('CalendarMonthCacheService', () => {
     await cache.cleanup(NOW);
     expect(em.execute).toHaveBeenCalledWith(
       expect.stringContaining('limit 1000'),
-      [NOW],
+      [NOW, NOW],
     );
+  });
+
+  it('preserves foreground priority when the planner also requests the same month', async () => {
+    const { cache, rows, vedic } = setup();
+    await cache.queueMonth(CONTEXT, '2026-10');
+    await cache.queueMonth(CONTEXT, '2026-11', NOW, true);
+    await cache.queueMonth(CONTEXT, '2026-11');
+    expect(
+      [...rows.values()].find((row) => row.request.month === '2026-11')
+        .priority,
+    ).toBe(-1);
+    await cache.refreshPending();
+    expect(vedic.personalizedCalendar.mock.calls[0][0].from).toBe('2026-11-01');
+  });
+
+  it('wakes the planner durably when a calendar becomes ready during its active lease', async () => {
+    const { cache, user } = setup();
+    user.notificationPlanLeaseToken = 'planning';
+    user.notificationNextPlanAt = new Date(NOW.getTime() + 600_000);
+    await cache.queueMonth(CONTEXT, '2026-10');
+    await cache.refreshPending(1);
+    expect(user.notificationNextPlanAt).toEqual(
+      new Date(NOW.getTime() + 600_000),
+    );
+    expect(user.notificationPlanWakeupAt).toEqual(NOW);
+  });
+
+  it('prevents another replica from computing while the persisted lease is active', async () => {
+    const { cache, rows, em, vedic, identity, logger, config } = setup();
+    await cache.queueMonth(CONTEXT, '2026-10');
+    await cache.queueMonth(CONTEXT, '2026-11');
+    let release;
+    vedic.personalizedCalendar.mockImplementationOnce(
+      (input) =>
+        new Promise((resolve) => {
+          release = () => resolve(monthResult(input.from, input.to));
+        }),
+    );
+    const first = cache.refreshPending(1);
+    while (!release) await Promise.resolve();
+    const other = new CalendarMonthCacheService(
+      em,
+      vedic,
+      identity,
+      logger,
+      config,
+    );
+    jest.setSystemTime(new Date(NOW.getTime() + 20_000));
+    expect(await other.refreshPending(1)).toBe(0);
+    expect(vedic.personalizedCalendar).toHaveBeenCalledTimes(1);
+    expect([...rows.values()][0].refreshLeaseToken).toBeTruthy();
+    release();
+    await first;
+    expect([...rows.values()][0].refreshLeaseToken).toBeNull();
   });
 });
